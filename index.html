@@ -8,8 +8,8 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
-      background-color: #f4f7fb;
-      color: #0f172a;
+      background: radial-gradient(circle at 12% 10%, #17203d 0%, #0b1122 48%, #070b16 100%);
+      color: #f8fafc;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -189,137 +189,146 @@
     .rounded-2xl { border-radius: 1.125rem; }
     .rounded-3xl { border-radius: 1.5rem; }
     .rounded-full { border-radius: 9999px; }
-    .border { border: 1px solid #e2e8f0; }
-    .border-t { border-top: 1px solid #e2e8f0; }
-    .border-b { border-bottom: 1px solid #e2e8f0; }
-    .border-l-2 { border-left: 2px solid #2563eb; }
+    .border { border: 1px solid rgba(148, 163, 184, 0.16); }
+    .border-t { border-top: 1px solid rgba(148, 163, 184, 0.16); }
+    .border-b { border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
+    .border-l-2 { border-left: 2px solid #38bdf8; }
 
-    /* MODERN FINTECH ROYAL INDIGO & CRISP SLATE THEME */
-    .bg-app { background-color: #f4f7fb; color: #0f172a; }
-    .text-main { color: #0f172a; }
-    .text-muted { color: #64748b; }
-    .text-indigo { color: #2563eb; }
-    .text-rose { color: #4f46e5; }
-    .text-emerald { color: #059669; }
-    .text-amber { color: #d97706; }
-    .text-red { color: #dc2626; }
-
-    .sapphire-sidebar {
-      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-      border-right: 1px solid #1e293b;
+    /* VIBRANT MULTI-COLOR MODERN FINTECH PALETTE */
+    .bg-app {
+      background: radial-gradient(circle at 15% 10%, #1a2448 0%, #0d1328 50%, #080c19 100%);
       color: #f8fafc;
     }
+    .text-main { color: #ffffff; }
+    .text-muted { color: #94a3b8; }
+    .text-indigo { color: #38bdf8; }
+    .text-rose { color: #e879f9; }
+    .text-emerald { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-red { color: #fb7185; }
+
+    .sapphire-sidebar {
+      background: linear-gradient(180deg, #131b38 0%, #0d1226 55%, #090d1c 100%);
+      border-right: 1px solid rgba(139, 92, 246, 0.25);
+      color: #f8fafc;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+    }
     .sapphire-topbar {
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
+      background: linear-gradient(90deg, #131b38 0%, #1c1942 100%);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.28);
       color: #f8fafc;
     }
     .sapphire-topbar .text-indigo,
     .sapphire-sidebar .text-indigo {
-      color: #60a5fa;
+      color: #38bdf8;
     }
     .sapphire-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+      background: linear-gradient(145deg, rgba(24, 34, 66, 0.92) 0%, rgba(16, 23, 46, 0.96) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.24);
+      box-shadow: 0 10px 28px -6px rgba(2, 6, 23, 0.55);
     }
     .sapphire-card-highlight {
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #eef2ff 100%);
-      border: 1px solid #bfdbfe;
-      box-shadow: 0 10px 25px -6px rgba(37, 99, 235, 0.12);
+      background: linear-gradient(135deg, #1e2959 0%, #2a1d59 50%, #14364d 100%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 14px 34px -6px rgba(99, 102, 241, 0.28);
     }
     .inner-box {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: rgba(11, 16, 33, 0.85);
+      border: 1px solid rgba(99, 102, 241, 0.2);
     }
     .sapphire-input {
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
+      background-color: #0b1021;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #ffffff;
       transition: all 0.2s ease;
     }
     .sapphire-input:focus {
       outline: none;
-      border-color: #2563eb;
-      background-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      border-color: #38bdf8;
+      background-color: #101833;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
     }
     .cyan-gradient-btn {
-      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
       color: #ffffff;
       font-weight: 700;
       border: none;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.38);
       transition: all 0.2s ease;
     }
     .cyan-gradient-btn:hover { opacity: 0.94; transform: translateY(-1px); }
 
     .emerald-gradient-btn {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
       color: #ffffff;
       font-weight: 700;
       border: none;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
     }
     .emerald-gradient-btn:hover { opacity: 0.94; }
 
     .red-gradient-btn {
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
       color: #ffffff;
       font-weight: 700;
       border: none;
+      box-shadow: 0 6px 16px rgba(244, 63, 94, 0.3);
     }
 
     .btn-secondary {
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #1e293b;
+      background: rgba(30, 41, 82, 0.85);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      color: #e2e8f0;
       font-weight: 600;
     }
-    .btn-secondary:hover { background-color: #f1f5f9; }
+    .btn-secondary:hover {
+      background: rgba(49, 64, 118, 0.95);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
     .sapphire-topbar .btn-secondary {
-      background-color: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
+      background: rgba(30, 41, 82, 0.9);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #ffffff;
     }
 
     .nav-active {
-      background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
-      border-radius: 0.75rem;
+      background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 55%, #8b5cf6 100%);
+      border-radius: 0.85rem;
       color: #ffffff;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.42);
     }
     .nav-idle {
-      color: #94a3b8;
+      color: #a5b4fc;
       background: transparent;
       border: none;
-      border-radius: 0.75rem;
+      border-radius: 0.85rem;
     }
     .nav-idle:hover {
-      background-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(139, 92, 246, 0.14) 100%);
       color: #ffffff;
     }
 
-    .badge-indigo { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .badge-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .badge-orange { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .badge-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .badge-rose { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+    .badge-indigo { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.38); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.38); }
+    .badge-orange { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-red { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.38); }
+    .badge-rose { background: rgba(217, 70, 239, 0.18); color: #e879f9; border: 1px solid rgba(217, 70, 239, 0.4); }
 
-    .table-head { background-color: #f1f5f9; color: #334155; }
-    .table-row { border-top: 1px solid #e2e8f0; }
-    .table-row:hover { background-color: #f8fafc; }
+    .table-head { background: rgba(11, 16, 33, 0.92); color: #a5b4fc; }
+    .table-row { border-top: 1px solid rgba(99, 102, 241, 0.16); }
+    .table-row:hover { background: rgba(56, 189, 248, 0.06); }
 
-    .icon-box-indigo { background: #eff6ff; color: #2563eb; }
-    .icon-box-rose { background: #eef2ff; color: #4f46e5; }
-    .icon-box-emerald { background: #ecfdf5; color: #059669; }
-    .icon-box-amber { background: #fffbeb; color: #d97706; }
+    .icon-box-indigo { background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(59, 130, 246, 0.24)); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .icon-box-rose { background: linear-gradient(135deg, rgba(217, 70, 239, 0.24), rgba(139, 92, 246, 0.24)); color: #e879f9; border: 1px solid rgba(217, 70, 239, 0.3); }
+    .icon-box-emerald { background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.24)); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .icon-box-amber { background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(234, 88, 12, 0.24)); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
 
     #toast-box {
       position: fixed; bottom: 20px; right: 20px; z-index: 9999;
-      padding: 12px 18px; border-radius: 0.75rem; font-size: 13px; font-weight: 600;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15); display: none;
+      padding: 12px 18px; border-radius: 0.85rem; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); display: none;
     }
 
     /* Responsive Breakpoints */
@@ -744,9 +753,9 @@
         var el = document.getElementById('toast-box');
         if (!el) return;
         el.textContent = msg;
-        el.style.background = isErr ? '#fef2f2' : '#eff6ff';
-        el.style.color = isErr ? '#b91c1c' : '#1d4ed8';
-        el.style.border = isErr ? '1px solid #fecaca' : '1px solid #bfdbfe';
+        el.style.background = isErr ? '#3b0d1e' : '#12274a';
+        el.style.color = isErr ? '#fda4af' : '#7dd3fc';
+        el.style.border = isErr ? '1px solid rgba(244,63,94,0.5)' : '1px solid rgba(56,189,248,0.5)';
         el.style.display = 'block';
         clearTimeout(window._toastTimer);
         window._toastTimer = setTimeout(function () { el.style.display = 'none'; }, 3000);
@@ -944,19 +953,29 @@
         var todayInput = getTodayInputDate();
         var todaysBatches = state.profitHistory.filter(function (r) { return (r.rawDate || toDateInputValue(r.date)) === todayInput; });
         var todaysProfitTotal = todaysBatches.reduce(function (s, r) { return s + Number(r.amount || 0); }, 0);
-        var baseBefore = activeCap - todaysProfitTotal;
-        var effBase = baseBefore > 0 ? baseBefore : activeCap;
-        var todaysPct = (todaysBatches.length > 0 && effBase > 0) ? (todaysProfitTotal / effBase) * 100 : 0;
+        var todaysPct = todaysBatches.reduce(function (s, r) {
+          var amt = Number(r.amount || 0);
+          if (amt === 0) return s;
+          if (Array.isArray(r.details) && r.details.length > 0) {
+            var detCap = r.details.reduce(function (ds, d) { return ds + Number(d.eligibleCapital || 0); }, 0);
+            var detReceived = r.details.reduce(function (ds, d) { return ds + Number(d.directProfit || 0) + Number(d.referralEarned || 0); }, 0);
+            var effectiveEarned = detReceived !== 0 ? detReceived : amt;
+            if (detCap > 0) return s + (effectiveEarned / detCap) * 100;
+          }
+          var actualPaid = Number(r.distributedTotal) !== 0 && !isNaN(Number(r.distributedTotal)) ? Number(r.distributedTotal) : amt;
+          if (Number(r.poolCapitalAtDist) > 0) return s + (actualPaid / Number(r.poolCapitalAtDist)) * 100;
+          var reconCap = investors.reduce(function (cs, inv) {
+            return cs + calculateEligibleCapitalOnDate(inv, r.rawDate || toDateInputValue(r.date), state.transactions, r.id);
+          }, 0);
+          if (reconCap > 0) return s + (actualPaid / reconCap) * 100;
+          var baseBefore = activeCap - actualPaid;
+          var effBase = baseBefore > 0 ? baseBefore : activeCap;
+          return effBase > 0 ? s + (actualPaid / effBase) * 100 : s;
+        }, 0);
         var isLoss = todaysProfitTotal < 0;
 
         return '<div class="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">' +
-          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-            '<h2 class="text-2xl font-bold text-main">System Overview</h2>' +
-            '<div class="flex flex-wrap gap-2">' +
-              '<button type="button" data-action="export-backup" class="emerald-gradient-btn px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">' + icon('download', 15) + ' Download Full Backup</button>' +
-              '<label class="btn-secondary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">' + icon('rotate', 15) + ' Restore Backup<input type="file" id="import-backup-file-dash" accept=".json,application/json" class="hidden" /></label>' +
-            '</div>' +
-          '</div>' +
+          '<h2 class="text-2xl font-bold text-main">System Overview</h2>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">' +
             '<div class="sapphire-card p-6 rounded-2xl flex justify-between items-start"><div><p class="text-muted text-sm mb-1">Total Investor Balances</p><h3 class="text-2xl font-bold font-mono">$' + totalBalances.toFixed(2) + '</h3><span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs badge-indigo">' + investors.length + ' Investors</span></div><div class="icon-box-indigo p-3 rounded-xl">' + icon('dollar', 24) + '</div></div>' +
             '<div class="sapphire-card p-6 rounded-2xl flex justify-between items-start"><div><p class="text-muted text-sm mb-1">Pending Withdrawals</p><h3 class="text-2xl font-bold font-mono">$' + pendingWTotal.toFixed(2) + '</h3><span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs badge-orange">' + pendingWithdrawals.length + ' Requests</span></div><div class="icon-box-amber p-3 rounded-xl">' + icon('activity', 24) + '</div></div>' +
@@ -1257,11 +1276,39 @@
               '<button type="button" data-action="set-dist-mode" data-mode="profit" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm ' + (state.distMode === 'profit' ? 'badge-emerald' : 'btn-secondary') + '">+ Profit Distribution</button>' +
               '<button type="button" data-action="set-dist-mode" data-mode="loss" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm ' + (state.distMode === 'loss' ? 'badge-red' : 'btn-secondary') + '">- Loss Distribution</button>' +
             '</div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
-              '<div class="sm:col-span-2"><label class="text-xs font-bold text-muted uppercase tracking-wider block mb-2">' + (state.distMode === 'loss' ? 'Total Trading Loss Amount ($)' : 'Total Profit Pool Amount (55 Parts) ($)') + '</label>' +
-                '<div class="relative"><span class="absolute left-4 top-3.5 font-bold font-mono text-lg ' + (state.distMode === 'loss' ? 'text-red' : 'text-indigo') + '">' + (state.distMode === 'loss' ? '-$' : '$') + '</span>' +
-                '<input type="number" id="dist-pool-amount" min="0" step="any" placeholder="' + (state.distMode === 'loss' ? 'Enter total loss amount' : 'Enter total profit amount (e.g. 550)') + '" class="w-full sapphire-input p-3.5 pl-12 rounded-2xl font-mono text-lg" /></div></div>' +
-              '<div><label class="text-xs font-bold text-muted uppercase tracking-wider block mb-2">Distribution Date</label><input type="date" id="dist-pool-date" value="' + getTodayInputDate() + '" class="w-full sapphire-input p-3.5 rounded-2xl text-base" /></div>' +
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">' +
+              '<div class="lg:col-span-8 space-y-3">' +
+                '<div class="flex flex-wrap justify-between items-center gap-2">' +
+                  '<label class="text-xs font-bold text-muted uppercase tracking-wider">' + (state.distMode === 'loss' ? 'Total Trading Loss Amount ($)' : 'Total Profit Pool Amount (55 Parts) ($)') + '</label>' +
+                  '<button type="button" data-action="clear-dist-amt" style="background:transparent;border:none;" class="text-xs text-muted hover:text-main underline">Clear Amount</button>' +
+                '</div>' +
+                '<div class="inner-box p-4 rounded-2xl border" style="border-color:' + (state.distMode === 'loss' ? 'rgba(244,63,94,0.45)' : 'rgba(56,189,248,0.45)') + ';">' +
+                  '<div class="flex items-center gap-3">' +
+                    '<span class="px-3.5 py-2 rounded-xl font-extrabold font-mono text-xl ' + (state.distMode === 'loss' ? 'badge-red' : 'badge-indigo') + '">' + (state.distMode === 'loss' ? '-$' : '$') + '</span>' +
+                    '<input type="number" id="dist-pool-amount" min="0" step="any" placeholder="' + (state.distMode === 'loss' ? '0.00' : '0.00') + '" style="background:transparent;border:none;outline:none;font-size:1.75rem;font-weight:800;width:100%;" class="font-mono text-main" />' +
+                  '</div>' +
+                  '<div class="flex flex-wrap gap-2 pt-3 mt-3 border-t">' +
+                    '<button type="button" data-action="add-dist-preset" data-val="100" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$100</button>' +
+                    '<button type="button" data-action="add-dist-preset" data-val="550" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$550</button>' +
+                    '<button type="button" data-action="add-dist-preset" data-val="1100" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$1,100</button>' +
+                    '<button type="button" data-action="add-dist-preset" data-val="2750" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$2,750</button>' +
+                    '<button type="button" data-action="add-dist-preset" data-val="5500" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$5,500</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div id="dist-live-preview" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">' +
+                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">' + (state.distMode === 'loss' ? 'Total Loss (100%)' : 'Direct Profit (45/55)') + '</span><span id="prev-direct-val" class="font-mono font-bold text-sm ' + (state.distMode === 'loss' ? 'text-red' : 'text-emerald') + '">$0.00</span></div>' +
+                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">1st Level (5/55)</span><span id="prev-l1-val" class="font-mono font-bold text-sm text-indigo">$0.00</span></div>' +
+                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">2nd Level (3/55)</span><span id="prev-l2-val" class="font-mono font-bold text-sm text-rose">$0.00</span></div>' +
+                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">3rd Level (2/55)</span><span id="prev-l3-val" class="font-mono font-bold text-sm text-amber">$0.00</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="lg:col-span-4 space-y-3">' +
+                '<label class="text-xs font-bold text-muted uppercase tracking-wider block">Distribution Date</label>' +
+                '<div class="inner-box p-4 rounded-2xl space-y-2">' +
+                  '<input type="date" id="dist-pool-date" value="' + getTodayInputDate() + '" class="w-full sapphire-input p-3.5 rounded-xl text-base font-semibold" />' +
+                  '<p class="text-[11px] text-muted">Verifies settled investor capital on or before this selected date.</p>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<button type="button" data-action="execute-distribute" class="w-full ' + (state.distMode === 'loss' ? 'red-gradient-btn' : 'cyan-gradient-btn') + ' py-4 px-6 rounded-xl flex items-center justify-center gap-3 text-base sm:text-lg">' + icon('check', 22) + ' ' + (state.distMode === 'loss' ? 'Apply Loss Distribution Now' : 'Distribute Profit Now') + '</button>' +
           '</div>' +
@@ -1402,17 +1449,16 @@
           '</div>' +
 
           '<div class="sapphire-card p-6 rounded-2xl space-y-4">' +
-            '<h3 class="text-lg font-bold flex items-center gap-2">' + icon('download', 20, 'text-emerald') + ' Full Data Backup &amp; Restore</h3>' +
-            '<p class="text-xs text-muted">Download a backup file or copy the backup text code. You can restore all entries anytime by uploading the file or pasting the backup code.</p>' +
-            '<div class="flex flex-col sm:flex-row gap-3 pt-1">' +
-              '<button type="button" data-action="export-backup" class="emerald-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2">' + icon('download', 18) + ' Download Full Backup (.json)</button>' +
-              '<button type="button" data-action="copy-backup-json" class="cyan-gradient-btn px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">' + icon('copy', 18) + ' Copy Backup Code</button>' +
-              '<label class="btn-secondary px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">' + icon('rotate', 18) + ' Restore From File<input type="file" id="import-backup-file" accept=".json,application/json,text/plain" class="hidden" /></label>' +
+            '<h3 class="text-lg font-bold flex items-center gap-2">' + icon('download', 20, 'text-emerald') + ' Backup &amp; Restore</h3>' +
+            '<div class="flex flex-wrap gap-3 pt-1">' +
+              '<button type="button" data-action="copy-backup-code" class="cyan-gradient-btn px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">' + icon('copy', 18) + ' Copy Code</button>' +
+              '<button type="button" data-action="download-txt-backup" class="emerald-gradient-btn px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">' + icon('download', 18) + ' Download TXT file</button>' +
+              '<label class="btn-secondary px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">' + icon('rotate', 18) + ' Upload TXT Restore<input type="file" id="import-backup-file" accept=".txt,.json,text/plain,application/json" class="hidden" /></label>' +
             '</div>' +
             '<div class="inner-box p-4 rounded-xl space-y-2.5">' +
-              '<label class="text-xs text-muted font-bold uppercase block">Paste Backup Code Here to Restore (Alternative to File Upload)</label>' +
-              '<textarea id="paste-backup-text" rows="3" placeholder="Paste your copied backup JSON text here..." class="w-full sapphire-input p-2.5 rounded-lg font-mono text-xs"></textarea>' +
-              '<button type="button" data-action="restore-from-text" class="btn-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">' + icon('rotate', 14) + ' Restore From Pasted Code</button>' +
+              '<label class="text-xs text-muted font-bold uppercase block">Paste Code Restore</label>' +
+              '<textarea id="paste-backup-text" rows="3" placeholder="Paste your copied backup code here..." class="w-full sapphire-input p-2.5 rounded-lg font-mono text-xs"></textarea>' +
+              '<button type="button" data-action="restore-from-text" class="cyan-gradient-btn px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">' + icon('rotate', 14) + ' Restore Pasted Code</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1448,14 +1494,14 @@
         var todayEarn = myTodays.filter(function (t) { return t.type === 'Profit' || t.type === 'Loss'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
         var todayRef = myTodays.filter(function (t) { return t.type.indexOf('Referral Bonus') !== -1; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
         var todayTotal = todayEarn + todayRef;
-        var todayPct = myTodays.filter(function (t) { return t.type === 'Profit' || t.type === 'Loss' || t.type.indexOf('Referral Bonus') !== -1; }).reduce(function (s, t) { return s + getTxnPct(t); }, 0);
+        var todayPct = myTodays.filter(function (t) { return t.type === 'Profit' || t.type === 'Loss'; }).reduce(function (s, t) { return s + getTxnPct(t); }, 0);
 
         var allEarn = myCompleted.filter(function (t) { return t.type === 'Profit' || t.type === 'Loss'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
         var allRef = myCompleted.filter(function (t) { return t.type.indexOf('Referral Bonus') !== -1; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
         var allTotal = allEarn + allRef;
         var totalDep = myCompleted.filter(function (t) { return t.type === 'Deposit'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
         var totalWith = myCompleted.filter(function (t) { return t.type === 'Withdrawal'; }).reduce(function (s, t) { return s + Number(t.amount); }, 0);
-        var allPct = myCompleted.filter(function (t) { return t.type === 'Profit' || t.type === 'Loss' || t.type.indexOf('Referral Bonus') !== -1; }).reduce(function (s, t) { return s + getTxnPct(t); }, 0);
+        var allPct = myCompleted.filter(function (t) { return t.type === 'Profit' || t.type === 'Loss'; }).reduce(function (s, t) { return s + getTxnPct(t); }, 0);
 
         var l1Users = state.users.filter(function (u) { return u.referrer === currentUser.phone; });
         var l1Phones = l1Users.map(function (u) { return u.phone; });
@@ -1869,22 +1915,26 @@
 
         var isAdmin = currentUser.role === 'admin';
         var openTicketsCount = state.supportTickets.filter(function (t) { return t.status === 'Open'; }).length;
+        var pendingDepositsCount = state.transactions.filter(function (t) { return t.type === 'Deposit' && t.status === 'Pending'; }).length;
+        var pendingWithdrawalsCount = state.transactions.filter(function (t) { return t.type === 'Withdrawal' && t.status === 'Pending'; }).length;
+        var totalAdminAlertsCount = openTicketsCount + pendingDepositsCount + pendingWithdrawalsCount;
 
-        function navBtn(id, label, ico, badge) {
+        function navBtn(id, label, ico, badge, badgeCls) {
           var active = state.activeTab === id;
+          var bClass = badgeCls || 'badge-rose';
           return '<button type="button" data-action="nav" data-tab="' + id + '" class="w-full flex items-center justify-between px-4 py-3 transition-colors ' + (active ? 'nav-active' : 'nav-idle') + '">' +
             '<span class="flex items-center gap-3">' + icon(ico, 19) + '<span class="font-semibold text-sm">' + label + '</span></span>' +
-            (badge > 0 ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full badge-rose">' + badge + '</span>' : '') +
+            (badge > 0 ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ' + bClass + '">' + badge + '</span>' : '') +
           '</button>';
         }
 
         var navLinks = isAdmin
           ? navBtn('admin-dashboard', 'Overview', 'activity', 0) +
             navBtn('admin-users', 'Investors', 'users', 0) +
-            navBtn('admin-deposits', 'Deposits', 'dollar', 0) +
-            navBtn('admin-withdrawals', 'Withdrawals', 'history', 0) +
+            navBtn('admin-deposits', 'Deposits', 'dollar', pendingDepositsCount, 'badge-orange') +
+            navBtn('admin-withdrawals', 'Withdrawals', 'history', pendingWithdrawalsCount, 'badge-orange') +
             navBtn('admin-profit', 'Profit Dist.', 'activity', 0) +
-            navBtn('admin-support', 'Support', 'message', openTicketsCount) +
+            navBtn('admin-support', 'Support', 'message', openTicketsCount, 'badge-rose') +
             navBtn('admin-settings', 'Settings', 'settings', 0)
           : navBtn('dashboard', 'Dashboard', 'activity', 0) +
             navBtn('investor-deposit', 'Deposit', 'dollar', 0) +
@@ -1918,7 +1968,10 @@
           '<div class="min-h-screen flex flex-col md:flex-row">' +
             '<div class="md:hidden sapphire-topbar p-4 flex justify-between items-center sticky top-0 z-20">' +
               '<div class="flex items-center gap-2 text-indigo font-bold text-xl">' + icon('activity', 22) + ' Aetherion</div>' +
-              '<button type="button" data-action="toggle-sidebar" class="btn-secondary p-2 rounded-lg">' + icon('menu', 22) + '</button>' +
+              '<button type="button" data-action="toggle-sidebar" class="btn-secondary p-2 rounded-lg relative flex items-center gap-1.5">' +
+                icon('menu', 22) +
+                (isAdmin && totalAdminAlertsCount > 0 ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full badge-orange">' + totalAdminAlertsCount + '</span>' : '') +
+              '</button>' +
             '</div>' +
             '<div class="sidebar-panel fixed md:static inset-y-0 left-0 w-64 sapphire-sidebar p-4 flex flex-col z-30" style="' + sidebarStyle + 'transition:transform 0.25s ease;">' +
               '<div class="hidden md:flex flex-col mb-8 px-2">' +
@@ -1926,10 +1979,10 @@
                 '<span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-0.5 rounded-full w-fit badge-emerald">Auto-Saved Ready</span>' +
               '</div>' +
               '<div class="flex-1 space-y-1.5">' + navLinks + '</div>' +
-              '<button type="button" data-action="logout" style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;" class="mt-8 flex items-center gap-3 px-4 py-3 rounded-xl w-full font-semibold text-sm">' + icon('logout', 19) + ' Logout</button>' +
+              '<button type="button" data-action="logout" style="background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.38);color:#fda4af;" class="mt-8 flex items-center gap-3 px-4 py-3 rounded-xl w-full font-semibold text-sm">' + icon('logout', 19) + ' Logout</button>' +
             '</div>' +
             '<div class="flex-1 overflow-y-auto relative min-h-screen">' + contentHtml + '</div>' +
-            (state.sidebarOpen ? '<div data-action="close-sidebar" class="md:hidden fixed inset-0 z-20" style="background:rgba(15,23,42,0.5);"></div>' : '') +
+            (state.sidebarOpen ? '<div data-action="close-sidebar" class="md:hidden fixed inset-0 z-20" style="background:rgba(8,12,25,0.65);"></div>' : '') +
           '</div>';
 
         bindEvents();
@@ -1969,7 +2022,6 @@
             addedTxns.push({ id: Date.now() + Math.random(), userId: investor.phone, type: 'Loss', amount: actualLoss, eligibleCapital: activeBal, rawDate: rawDateStr, date: displayDateStr, status: 'Completed', batchId: batchId });
             batchDetails.push({ name: investor.name, phone: investor.phone, eligibleCapital: activeBal, directProfit: actualLoss, referralEarned: 0 });
           } else {
-            // Exact 55-part split: 45/55 Direct Profit, 5/55 L1, 3/55 L2, 2/55 L3
             var userShare = investorTotalShare * (45 / 55);
             var l1Share = investorTotalShare * (5 / 55);
             var l2Share = investorTotalShare * (3 / 55);
@@ -1993,7 +2045,7 @@
           }
         });
 
-        var poolReturnPct = totalActiveBalance > 0 ? (totalDist / totalActiveBalance) * 100 : 0;
+        var poolReturnPct = totalActiveBalance > 0 ? (poolAmount / totalActiveBalance) * 100 : 0;
         return {
           updatedUsers: updatedUsers,
           addedTxns: addedTxns,
@@ -2078,6 +2130,22 @@
           saveAll();
           render();
         }
+      }
+
+      function getBackupJsonString() {
+        var payload = {
+          version: '2.0',
+          exportedAt: new Date().toISOString(),
+          users: state.users,
+          deletedUsers: state.deletedUsers,
+          transactions: state.transactions,
+          profitHistory: state.profitHistory,
+          supportTickets: state.supportTickets,
+          adminWalletAddress: state.adminWalletAddress,
+          adminQrImage: state.adminQrImage,
+          aboutContent: state.aboutContent
+        };
+        return JSON.stringify(payload);
       }
 
       function bindEvents() {
@@ -2165,8 +2233,33 @@
 
         var impFile = document.getElementById('import-backup-file');
         if (impFile) impFile.onchange = handleBackupFileChange;
-        var impFileDash = document.getElementById('import-backup-file-dash');
-        if (impFileDash) impFileDash.onchange = handleBackupFileChange;
+
+        function updateDistLivePreview() {
+          var amtInput = document.getElementById('dist-pool-amount');
+          if (!amtInput) return;
+          var val = Math.abs(Number(amtInput.value)) || 0;
+          var dEl = document.getElementById('prev-direct-val');
+          var l1El = document.getElementById('prev-l1-val');
+          var l2El = document.getElementById('prev-l2-val');
+          var l3El = document.getElementById('prev-l3-val');
+          if (!dEl || !l1El || !l2El || !l3El) return;
+          if (state.distMode === 'loss') {
+            dEl.textContent = val > 0 ? '-$' + val.toFixed(2) : '$0.00';
+            l1El.textContent = '$0.00';
+            l2El.textContent = '$0.00';
+            l3El.textContent = '$0.00';
+          } else {
+            dEl.textContent = '$' + (val * (45 / 55)).toFixed(2);
+            l1El.textContent = '$' + (val * (5 / 55)).toFixed(2);
+            l2El.textContent = '$' + (val * (3 / 55)).toFixed(2);
+            l3El.textContent = '$' + (val * (2 / 55)).toFixed(2);
+          }
+        }
+
+        var distAmtEl = document.getElementById('dist-pool-amount');
+        if (distAmtEl) {
+          distAmtEl.oninput = updateDistLivePreview;
+        }
 
         document.querySelectorAll('[data-action]').forEach(function (el) {
           el.onclick = function () {
@@ -2366,6 +2459,22 @@
 
             // Profit Distribution
             else if (act === 'set-dist-mode') { state.distMode = el.getAttribute('data-mode'); render(); }
+            else if (act === 'add-dist-preset') {
+              var pVal = Number(el.getAttribute('data-val')) || 0;
+              var dInput = document.getElementById('dist-pool-amount');
+              if (dInput) {
+                var curV = Math.abs(Number(dInput.value)) || 0;
+                dInput.value = (curV + pVal).toFixed(2);
+                updateDistLivePreview();
+              }
+            }
+            else if (act === 'clear-dist-amt') {
+              var cInput = document.getElementById('dist-pool-amount');
+              if (cInput) {
+                cInput.value = '';
+                updateDistLivePreview();
+              }
+            }
             else if (act === 'execute-distribute') {
               var rawVal = Math.abs(Number(document.getElementById('dist-pool-amount').value));
               var distDt = document.getElementById('dist-pool-date').value || getTodayInputDate();
@@ -2475,7 +2584,7 @@
               saveAll(); showToast('Reply sent!'); render();
             }
 
-            // Admin Settings
+            // Admin Settings & 3-Option Backup System
             else if (act === 'regen-totp') {
               state.totpSecret = generateBase32Secret(16);
               saveAll(); showToast('New Setup Key generated!'); render();
@@ -2523,46 +2632,28 @@
               saveAll(); showToast('About & Policy page updated!'); render();
             }
             else if (act === 'reset-about-default') { state.aboutContent = DEFAULT_ABOUT_CONTENT; saveAll(); showToast('Reset to default.'); render(); }
-            else if (act === 'export-backup') {
-              var payload = { version: '2.0', exportedAt: new Date().toISOString(), users: state.users, deletedUsers: state.deletedUsers, transactions: state.transactions, profitHistory: state.profitHistory, supportTickets: state.supportTickets, adminWalletAddress: state.adminWalletAddress, adminQrImage: state.adminQrImage, aboutContent: state.aboutContent };
-              var jsonStr = JSON.stringify(payload, null, 2);
-              var fileName = 'Aetherion_Backup_' + getTodayInputDate() + '.json';
-              var downloaded = false;
-              try {
-                var dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(jsonStr);
-                var link = document.createElement('a');
-                link.setAttribute('href', dataUri);
-                link.setAttribute('download', fileName);
-                link.style.display = 'none';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                downloaded = true;
-              } catch (e1) {}
-              if (!downloaded) {
-                try {
-                  var blob = new Blob([jsonStr], { type: 'application/json' });
-                  var url = URL.createObjectURL(blob);
-                  var a = document.createElement('a');
-                  a.href = url;
-                  a.download = fileName;
-                  document.body.appendChild(a);
-                  a.click();
-                  document.body.removeChild(a);
-                  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                } catch (e2) {}
-              }
-              var pasteBox = document.getElementById('paste-backup-text');
-              if (pasteBox) pasteBox.value = jsonStr;
-              showToast('Backup file triggered! (Also placed in Settings box for instant copy)');
+            else if (act === 'copy-backup-code') {
+              var codeStr = getBackupJsonString();
+              copyTextToClipboard(codeStr);
+              showToast('Backup code copied!');
             }
-            else if (act === 'copy-backup-json') {
-              var payloadCopy = { version: '2.0', exportedAt: new Date().toISOString(), users: state.users, deletedUsers: state.deletedUsers, transactions: state.transactions, profitHistory: state.profitHistory, supportTickets: state.supportTickets, adminWalletAddress: state.adminWalletAddress, adminQrImage: state.adminQrImage, aboutContent: state.aboutContent };
-              var strCopy = JSON.stringify(payloadCopy);
-              copyTextToClipboard(strCopy);
-              var pBox = document.getElementById('paste-backup-text');
-              if (pBox) pBox.value = strCopy;
-              showToast('Full backup code copied! Save it in Notes/WhatsApp.');
+            else if (act === 'download-txt-backup') {
+              var txtStr = getBackupJsonString();
+              var fileName = 'Aetherion_Backup_' + getTodayInputDate() + '.txt';
+              try {
+                var blob = new Blob([txtStr], { type: 'text/plain;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                showToast('Backup TXT file downloaded!');
+              } catch (e1) {
+                showToast('Download blocked on this browser. Use Copy Code instead.', true);
+              }
             }
             else if (act === 'restore-from-text') {
               var txtVal = (document.getElementById('paste-backup-text').value || '').trim();
