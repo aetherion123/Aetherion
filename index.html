@@ -68,6 +68,7 @@
     .p-6 { padding: 1.5rem; }
     .p-8 { padding: 2rem; }
     .p-10 { padding: 2.5rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
     .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
     .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
     .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
@@ -110,6 +111,7 @@
     .mb-6 { margin-bottom: 1.5rem; }
     .mb-8 { margin-bottom: 2rem; }
     .mx-auto { margin-left: auto; margin-right: auto; }
+    .gap-1 { gap: 0.25rem; }
     .gap-1\.5 { gap: 0.375rem; }
     .gap-2 { gap: 0.5rem; }
     .gap-2\.5 { gap: 0.625rem; }
@@ -1285,21 +1287,8 @@
                 '<div class="inner-box p-4 rounded-2xl border" style="border-color:' + (state.distMode === 'loss' ? 'rgba(244,63,94,0.45)' : 'rgba(56,189,248,0.45)') + ';">' +
                   '<div class="flex items-center gap-3">' +
                     '<span class="px-3.5 py-2 rounded-xl font-extrabold font-mono text-xl ' + (state.distMode === 'loss' ? 'badge-red' : 'badge-indigo') + '">' + (state.distMode === 'loss' ? '-$' : '$') + '</span>' +
-                    '<input type="number" id="dist-pool-amount" min="0" step="any" placeholder="' + (state.distMode === 'loss' ? '0.00' : '0.00') + '" style="background:transparent;border:none;outline:none;font-size:1.75rem;font-weight:800;width:100%;" class="font-mono text-main" />' +
+                    '<input type="number" id="dist-pool-amount" min="0" step="any" placeholder="0.00" style="background:transparent;border:none;outline:none;font-size:1.75rem;font-weight:800;width:100%;" class="font-mono text-main" />' +
                   '</div>' +
-                  '<div class="flex flex-wrap gap-2 pt-3 mt-3 border-t">' +
-                    '<button type="button" data-action="add-dist-preset" data-val="100" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$100</button>' +
-                    '<button type="button" data-action="add-dist-preset" data-val="550" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$550</button>' +
-                    '<button type="button" data-action="add-dist-preset" data-val="1100" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$1,100</button>' +
-                    '<button type="button" data-action="add-dist-preset" data-val="2750" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$2,750</button>' +
-                    '<button type="button" data-action="add-dist-preset" data-val="5500" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-mono">+$5,500</button>' +
-                  '</div>' +
-                '</div>' +
-                '<div id="dist-live-preview" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">' +
-                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">' + (state.distMode === 'loss' ? 'Total Loss (100%)' : 'Direct Profit (45/55)') + '</span><span id="prev-direct-val" class="font-mono font-bold text-sm ' + (state.distMode === 'loss' ? 'text-red' : 'text-emerald') + '">$0.00</span></div>' +
-                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">1st Level (5/55)</span><span id="prev-l1-val" class="font-mono font-bold text-sm text-indigo">$0.00</span></div>' +
-                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">2nd Level (3/55)</span><span id="prev-l2-val" class="font-mono font-bold text-sm text-rose">$0.00</span></div>' +
-                  '<div class="inner-box p-2.5 rounded-xl"><span class="text-[10px] text-muted uppercase block">3rd Level (2/55)</span><span id="prev-l3-val" class="font-mono font-bold text-sm text-amber">$0.00</span></div>' +
                 '</div>' +
               '</div>' +
               '<div class="lg:col-span-4 space-y-3">' +
