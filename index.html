@@ -376,8 +376,10 @@
       .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
       .lg\:col-span-5 { grid-column: span 5 / span 5; }
       .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
     }
   </style>
 </head>
@@ -385,15 +387,49 @@
   <div id="app"></div>
   <div id="toast-box"></div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcK5LPcWl8f__wjaL6fpOvW8-KXKZNqQk",
+      authDomain: "aetherion-80538.firebaseapp.com",
+      projectId: "aetherion-80538",
+      storageBucket: "aetherion-80538.firebasestorage.app",
+      messagingSenderId: "471972894503",
+      appId: "1:471972894503:web:ca7c7a5824ace0017a7b02",
+      measurementId: "G-JPK47XSM9H"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      window._aetherionCloud = {
+        auth,
+        db,
+        doc,
+        setDoc,
+        onSnapshot,
+        signInAnonymously,
+        appId: "aetherion-80538"
+      };
+      if (typeof window._onCloudSdkReady === "function") {
+        window._onCloudSdkReady();
+      }
+    } catch (e) {
+      console.error("Firebase init failed:", e);
+    }
+  </script>
+
   <script>
     (function () {
-      // --- SAFE STORAGE ---
       var memoryStorage = {};
       function safeGetItem(key) {
         try {
           if (window.localStorage) {
-            var val = window.localStorage.getItem(key);
-            if (val !== null) return val;
+            return window.localStorage.getItem(key);
           }
         } catch (e) {}
         return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
@@ -868,8 +904,13 @@
         teamSelectedLevel: 'ALL',
         teamSearchQuery: '',
         depositScreenshot: '',
-        viewingQr: false
+        viewingQr: false,
+        cloudStatus: 'Connecting Cloud...'
       };
+
+      var isApplyingRemote = false;
+      var cloudInitialized = false;
+      var cloudDocRef = null;
 
       if (state.currentUserPhone) {
         var foundInit = state.users.find(function (u) { return u.phone === state.currentUserPhone; });
@@ -892,6 +933,105 @@
         safeSetItem(STORAGE_KEYS.SESSION_PHONE, JSON.stringify(state.currentUserPhone));
         safeSetItem(STORAGE_KEYS.TOTP_SECRET, JSON.stringify(state.totpSecret));
         safeSetItem(STORAGE_KEYS.TOTP_ENABLED, JSON.stringify(state.totpEnabled));
+        pushStateToCloud();
+      }
+
+      function getCloudPayload() {
+        return {
+          users: state.users,
+          deletedUsers: state.deletedUsers,
+          transactions: state.transactions,
+          profitHistory: state.profitHistory,
+          supportTickets: state.supportTickets,
+          adminWalletAddress: state.adminWalletAddress,
+          adminQrImage: state.adminQrImage,
+          aboutContent: state.aboutContent,
+          totpSecret: state.totpSecret,
+          totpEnabled: state.totpEnabled,
+          updatedAt: Date.now()
+        };
+      }
+
+      function pushStateToCloud() {
+        if (isApplyingRemote || !cloudDocRef || !window._aetherionCloud) return;
+        var fb = window._aetherionCloud;
+        if (!fb.auth.currentUser) return;
+        fb.setDoc(cloudDocRef, getCloudPayload(), { merge: true })
+          .then(function () {
+            if (state.cloudStatus !== 'Cloud Synced') {
+              state.cloudStatus = 'Cloud Synced';
+              render();
+            }
+          })
+          .catch(function (err) {
+            console.error('Cloud write error:', err);
+            state.cloudStatus = 'Sync Warning';
+            render();
+          });
+      }
+
+      function startCloudSync() {
+        if (cloudInitialized || !window._aetherionCloud) return;
+        cloudInitialized = true;
+        var fb = window._aetherionCloud;
+        fb.signInAnonymously(fb.auth)
+          .then(function () {
+            if (!fb.auth.currentUser) return;
+            cloudDocRef = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'platformState', 'main');
+            fb.onSnapshot(
+              cloudDocRef,
+              function (snap) {
+                if (snap.exists()) {
+                  var data = snap.data();
+                  isApplyingRemote = true;
+                  if (Array.isArray(data.users) && data.users.length > 0) state.users = data.users;
+                  if (Array.isArray(data.deletedUsers)) state.deletedUsers = data.deletedUsers;
+                  if (Array.isArray(data.transactions)) state.transactions = data.transactions;
+                  if (Array.isArray(data.profitHistory)) state.profitHistory = data.profitHistory;
+                  if (Array.isArray(data.supportTickets)) state.supportTickets = data.supportTickets;
+                  if (data.adminWalletAddress) state.adminWalletAddress = data.adminWalletAddress;
+                  if (data.adminQrImage !== undefined) state.adminQrImage = data.adminQrImage;
+                  if (data.aboutContent) state.aboutContent = data.aboutContent;
+                  if (data.totpSecret) state.totpSecret = data.totpSecret;
+                  if (typeof data.totpEnabled === 'boolean') state.totpEnabled = data.totpEnabled;
+
+                  safeSetItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
+                  safeSetItem(STORAGE_KEYS.DELETED_USERS, JSON.stringify(state.deletedUsers));
+                  safeSetItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
+                  safeSetItem(STORAGE_KEYS.PROFIT_HISTORY, JSON.stringify(state.profitHistory));
+                  safeSetItem(STORAGE_KEYS.SUPPORT_TICKETS, JSON.stringify(state.supportTickets));
+                  safeSetItem(STORAGE_KEYS.WALLET, JSON.stringify(state.adminWalletAddress));
+                  safeSetItem(STORAGE_KEYS.QR, JSON.stringify(state.adminQrImage));
+                  safeSetItem(STORAGE_KEYS.ABOUT_CONTENT, JSON.stringify(state.aboutContent));
+                  safeSetItem(STORAGE_KEYS.TOTP_SECRET, JSON.stringify(state.totpSecret));
+                  safeSetItem(STORAGE_KEYS.TOTP_ENABLED, JSON.stringify(state.totpEnabled));
+
+                  state.cloudStatus = 'Cloud Synced';
+                  render();
+                  setTimeout(function () { isApplyingRemote = false; }, 150);
+                } else {
+                  fb.setDoc(cloudDocRef, getCloudPayload());
+                  state.cloudStatus = 'Cloud Synced';
+                  render();
+                }
+              },
+              function (err) {
+                console.error('Cloud snapshot error:', err);
+                state.cloudStatus = 'Check Firebase Rules';
+                render();
+              }
+            );
+          })
+          .catch(function (err) {
+            console.error('Cloud auth error:', err);
+            state.cloudStatus = 'Enable Anonymous Auth';
+            render();
+          });
+      }
+
+      window._onCloudSdkReady = startCloudSync;
+      if (window._aetherionCloud) {
+        startCloudSync();
       }
 
       function getCurrentUser() {
@@ -1956,7 +2096,9 @@
         root.innerHTML =
           '<div class="min-h-screen flex flex-col md:flex-row">' +
             '<div class="md:hidden sapphire-topbar p-4 flex justify-between items-center sticky top-0 z-20">' +
-              '<div class="flex items-center gap-2 text-indigo font-bold text-xl">' + icon('activity', 22) + ' Aetherion</div>' +
+              '<div class="flex items-center gap-2 text-indigo font-bold text-xl">' + icon('activity', 22) + ' Aetherion' +
+                '<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ' + (state.cloudStatus === 'Cloud Synced' ? 'badge-emerald' : 'badge-orange') + '">' + esc(state.cloudStatus) + '</span>' +
+              '</div>' +
               '<button type="button" data-action="toggle-sidebar" class="btn-secondary p-2 rounded-lg relative flex items-center gap-1.5">' +
                 icon('menu', 22) +
                 (isAdmin && totalAdminAlertsCount > 0 ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full badge-orange">' + totalAdminAlertsCount + '</span>' : '') +
@@ -1965,7 +2107,7 @@
             '<div class="sidebar-panel fixed md:static inset-y-0 left-0 w-64 sapphire-sidebar p-4 flex flex-col z-30" style="' + sidebarStyle + 'transition:transform 0.25s ease;">' +
               '<div class="hidden md:flex flex-col mb-8 px-2">' +
                 '<div class="flex items-center gap-2 text-indigo font-extrabold text-2xl">' + icon('activity', 24) + ' Aetherion</div>' +
-                '<span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-0.5 rounded-full w-fit badge-emerald">Auto-Saved Ready</span>' +
+                '<span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-0.5 rounded-full w-fit ' + (state.cloudStatus === 'Cloud Synced' ? 'badge-emerald' : 'badge-orange') + '">' + esc(state.cloudStatus) + '</span>' +
               '</div>' +
               '<div class="flex-1 space-y-1.5">' + navLinks + '</div>' +
               '<button type="button" data-action="logout" style="background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.38);color:#fda4af;" class="mt-8 flex items-center gap-3 px-4 py-3 rounded-xl w-full font-semibold text-sm">' + icon('logout', 19) + ' Logout</button>' +
@@ -2223,33 +2365,6 @@
         var impFile = document.getElementById('import-backup-file');
         if (impFile) impFile.onchange = handleBackupFileChange;
 
-        function updateDistLivePreview() {
-          var amtInput = document.getElementById('dist-pool-amount');
-          if (!amtInput) return;
-          var val = Math.abs(Number(amtInput.value)) || 0;
-          var dEl = document.getElementById('prev-direct-val');
-          var l1El = document.getElementById('prev-l1-val');
-          var l2El = document.getElementById('prev-l2-val');
-          var l3El = document.getElementById('prev-l3-val');
-          if (!dEl || !l1El || !l2El || !l3El) return;
-          if (state.distMode === 'loss') {
-            dEl.textContent = val > 0 ? '-$' + val.toFixed(2) : '$0.00';
-            l1El.textContent = '$0.00';
-            l2El.textContent = '$0.00';
-            l3El.textContent = '$0.00';
-          } else {
-            dEl.textContent = '$' + (val * (45 / 55)).toFixed(2);
-            l1El.textContent = '$' + (val * (5 / 55)).toFixed(2);
-            l2El.textContent = '$' + (val * (3 / 55)).toFixed(2);
-            l3El.textContent = '$' + (val * (2 / 55)).toFixed(2);
-          }
-        }
-
-        var distAmtEl = document.getElementById('dist-pool-amount');
-        if (distAmtEl) {
-          distAmtEl.oninput = updateDistLivePreview;
-        }
-
         document.querySelectorAll('[data-action]').forEach(function (el) {
           el.onclick = function () {
             var act = el.getAttribute('data-action');
@@ -2448,20 +2563,10 @@
 
             // Profit Distribution
             else if (act === 'set-dist-mode') { state.distMode = el.getAttribute('data-mode'); render(); }
-            else if (act === 'add-dist-preset') {
-              var pVal = Number(el.getAttribute('data-val')) || 0;
-              var dInput = document.getElementById('dist-pool-amount');
-              if (dInput) {
-                var curV = Math.abs(Number(dInput.value)) || 0;
-                dInput.value = (curV + pVal).toFixed(2);
-                updateDistLivePreview();
-              }
-            }
             else if (act === 'clear-dist-amt') {
               var cInput = document.getElementById('dist-pool-amount');
               if (cInput) {
                 cInput.value = '';
-                updateDistLivePreview();
               }
             }
             else if (act === 'execute-distribute') {
