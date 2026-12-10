@@ -48,7 +48,6 @@
     .top-3\.5 { top: 0.875rem; }
     .right-3 { right: 0.75rem; }
     .left-3\.5 { left: 0.875rem; }
-    .left-4 { left: 1rem; }
     .z-20 { z-index: 20; }
     .z-30 { z-index: 30; }
     .z-50 { z-index: 50; }
@@ -87,13 +86,11 @@
     .pt-2 { padding-top: 0.5rem; }
     .pt-3 { padding-top: 0.75rem; }
     .pb-2 { padding-bottom: 0.5rem; }
-    .pb-2\.5 { padding-bottom: 0.625rem; }
     .pb-3 { padding-bottom: 0.75rem; }
     .pb-4 { padding-bottom: 1rem; }
     .pl-3 { padding-left: 0.75rem; }
     .pl-5 { padding-left: 1.25rem; }
     .pl-9 { padding-left: 2.25rem; }
-    .pl-12 { padding-left: 3rem; }
     .pr-2 { padding-right: 0.5rem; }
     .pr-10 { padding-right: 2.5rem; }
     .mt-0\.5 { margin-top: 0.125rem; }
@@ -196,7 +193,7 @@
     .border-b { border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
     .border-l-2 { border-left: 2px solid #38bdf8; }
 
-    /* VIBRANT MULTI-COLOR MODERN FINTECH PALETTE */
+    /* Palette */
     .bg-app {
       background: radial-gradient(circle at 15% 10%, #1a2448 0%, #0d1328 50%, #080c19 100%);
       color: #f8fafc;
@@ -219,10 +216,6 @@
       background: linear-gradient(90deg, #131b38 0%, #1c1942 100%);
       border-bottom: 1px solid rgba(139, 92, 246, 0.28);
       color: #f8fafc;
-    }
-    .sapphire-topbar .text-indigo,
-    .sapphire-sidebar .text-indigo {
-      color: #38bdf8;
     }
     .sapphire-card {
       background: linear-gradient(145deg, rgba(24, 34, 66, 0.92) 0%, rgba(16, 23, 46, 0.96) 100%);
@@ -267,8 +260,6 @@
       border: none;
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.32);
     }
-    .emerald-gradient-btn:hover { opacity: 0.94; }
-
     .red-gradient-btn {
       background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
       color: #ffffff;
@@ -276,7 +267,6 @@
       border: none;
       box-shadow: 0 6px 16px rgba(244, 63, 94, 0.3);
     }
-
     .btn-secondary {
       background: rgba(30, 41, 82, 0.85);
       border: 1px solid rgba(129, 140, 248, 0.32);
@@ -286,11 +276,6 @@
     .btn-secondary:hover {
       background: rgba(49, 64, 118, 0.95);
       border-color: #38bdf8;
-      color: #ffffff;
-    }
-    .sapphire-topbar .btn-secondary {
-      background: rgba(30, 41, 82, 0.9);
-      border-color: rgba(129, 140, 248, 0.35);
       color: #ffffff;
     }
 
@@ -333,14 +318,12 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); display: none;
     }
 
-    /* Responsive Breakpoints */
     @media (min-width: 640px) {
       .sm\:block { display: block; }
       .sm\:hidden { display: none; }
       .sm\:flex-row { flex-direction: row; }
       .sm\:items-center { align-items: center; }
       .sm\:items-end { align-items: flex-end; }
-      .sm\:justify-end { justify-content: flex-end; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -355,10 +338,8 @@
       .sm\:text-base { font-size: 1rem; }
       .sm\:text-lg { font-size: 1.125rem; }
       .sm\:text-3xl { font-size: 1.875rem; }
-      .sm\:self-auto { align-self: auto; }
     }
     @media (min-width: 768px) {
-      .md\:block { display: block; }
       .md\:hidden { display: none; }
       .md\:flex { display: flex; }
       .md\:flex-row { flex-direction: row; }
@@ -643,17 +624,17 @@
 
       // --- STORAGE KEYS & DEFAULTS ---
       var STORAGE_KEYS = {
-        USERS: 'nexuscap_users_v2',
-        DELETED_USERS: 'nexuscap_deleted_users_v2',
-        TRANSACTIONS: 'nexuscap_transactions_v2',
-        PROFIT_HISTORY: 'nexuscap_profit_history_v2',
-        SUPPORT_TICKETS: 'nexuscap_support_tickets_v2',
-        WALLET: 'nexuscap_admin_wallet_v2',
-        QR: 'nexuscap_admin_qr_v2',
-        ABOUT_CONTENT: 'nexuscap_about_content_v2',
-        SESSION_PHONE: 'nexuscap_session_phone_v2',
-        TOTP_SECRET: 'aetherion_totp_secret_v1',
-        TOTP_ENABLED: 'aetherion_totp_enabled_v1'
+        USERS: 'aetherion_users_v2',
+        DELETED_USERS: 'aetherion_deleted_users_v2',
+        TRANSACTIONS: 'aetherion_transactions_v2',
+        PROFIT_HISTORY: 'aetherion_profit_history_v2',
+        SUPPORT_TICKETS: 'aetherion_support_tickets_v2',
+        WALLET: 'aetherion_admin_wallet_v2',
+        QR: 'aetherion_admin_qr_v2',
+        ABOUT_CONTENT: 'aetherion_about_content_v2',
+        SESSION_PHONE: 'aetherion_session_phone_v2',
+        TOTP_SECRET: 'aetherion_totp_secret_v2',
+        TOTP_ENABLED: 'aetherion_totp_enabled_v2'
       };
 
       var DEFAULT_ABOUT_CONTENT = {
@@ -860,13 +841,6 @@
       var loadedUsers = loadSaved(STORAGE_KEYS.USERS, defaultAdminList);
       if (!Array.isArray(loadedUsers) || loadedUsers.length === 0) {
         loadedUsers = defaultAdminList;
-      } else {
-        loadedUsers = loadedUsers.map(function (u) {
-          if (u.role === 'admin' && u.phone === 'abdulmajidn786') {
-            return Object.assign({}, u, { phone: 'admin', password: 'admin' });
-          }
-          return u;
-        });
       }
 
       var state = {
@@ -2035,88 +2009,93 @@
       function render() {
         var root = document.getElementById('app');
         if (!root) return;
-        var currentUser = getCurrentUser();
-        if (!currentUser) {
-          root.innerHTML = renderLoginScreen();
+        try {
+          var currentUser = getCurrentUser();
+          if (!currentUser) {
+            root.innerHTML = renderLoginScreen();
+            bindEvents();
+            return;
+          }
+
+          var isAdmin = currentUser.role === 'admin';
+          var openTicketsCount = state.supportTickets.filter(function (t) { return t.status === 'Open'; }).length;
+          var pendingDepositsCount = state.transactions.filter(function (t) { return t.type === 'Deposit' && t.status === 'Pending'; }).length;
+          var pendingWithdrawalsCount = state.transactions.filter(function (t) { return t.type === 'Withdrawal' && t.status === 'Pending'; }).length;
+          var totalAdminAlertsCount = openTicketsCount + pendingDepositsCount + pendingWithdrawalsCount;
+
+          function navBtn(id, label, ico, badge, badgeCls) {
+            var active = state.activeTab === id;
+            var bClass = badgeCls || 'badge-rose';
+            return '<button type="button" data-action="nav" data-tab="' + id + '" class="w-full flex items-center justify-between px-4 py-3 transition-colors ' + (active ? 'nav-active' : 'nav-idle') + '">' +
+              '<span class="flex items-center gap-3">' + icon(ico, 19) + '<span class="font-semibold text-sm">' + label + '</span></span>' +
+              (badge > 0 ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ' + bClass + '">' + badge + '</span>' : '') +
+            '</button>';
+          }
+
+          var navLinks = isAdmin
+            ? navBtn('admin-dashboard', 'Overview', 'activity', 0) +
+              navBtn('admin-users', 'Investors', 'users', 0) +
+              navBtn('admin-deposits', 'Deposits', 'dollar', pendingDepositsCount, 'badge-orange') +
+              navBtn('admin-withdrawals', 'Withdrawals', 'history', pendingWithdrawalsCount, 'badge-orange') +
+              navBtn('admin-profit', 'Profit Dist.', 'activity', 0) +
+              navBtn('admin-support', 'Support', 'message', openTicketsCount, 'badge-rose') +
+              navBtn('admin-settings', 'Settings', 'settings', 0)
+            : navBtn('dashboard', 'Dashboard', 'activity', 0) +
+              navBtn('investor-deposit', 'Deposit', 'dollar', 0) +
+              navBtn('investor-withdraw', 'Withdraw', 'dollar', 0) +
+              navBtn('investor-team', 'My Team', 'network', 0) +
+              navBtn('history', 'History', 'history', 0) +
+              navBtn('investor-about', 'About & Policy', 'info', 0) +
+              navBtn('investor-support', 'Support', 'message', 0) +
+              navBtn('investor-settings', 'Settings', 'settings', 0);
+
+          var contentHtml = '';
+          if (state.activeTab === 'admin-dashboard') contentHtml = renderAdminDashboard();
+          else if (state.activeTab === 'admin-users') contentHtml = renderAdminUsers();
+          else if (state.activeTab === 'admin-deposits') contentHtml = renderAdminTransactions('Deposit');
+          else if (state.activeTab === 'admin-withdrawals') contentHtml = renderAdminTransactions('Withdrawal');
+          else if (state.activeTab === 'admin-profit') contentHtml = renderAdminProfitDist();
+          else if (state.activeTab === 'admin-support') contentHtml = renderAdminSupport();
+          else if (state.activeTab === 'admin-settings') contentHtml = renderAdminSettings(currentUser);
+          else if (state.activeTab === 'dashboard') contentHtml = renderInvestorDashboard(currentUser);
+          else if (state.activeTab === 'investor-deposit') contentHtml = renderInvestorDeposit();
+          else if (state.activeTab === 'investor-withdraw') contentHtml = renderInvestorWithdraw(currentUser);
+          else if (state.activeTab === 'investor-team') contentHtml = renderInvestorTeam(currentUser);
+          else if (state.activeTab === 'history') contentHtml = renderUserHistory(currentUser);
+          else if (state.activeTab === 'investor-about') contentHtml = renderInvestorAbout();
+          else if (state.activeTab === 'investor-support') contentHtml = renderInvestorSupport(currentUser);
+          else if (state.activeTab === 'investor-settings') contentHtml = renderInvestorSettings(currentUser);
+
+          var sidebarStyle = state.sidebarOpen ? 'transform:translateX(0);' : 'transform:translateX(-100%);';
+
+          root.innerHTML =
+            '<div class="min-h-screen flex flex-col md:flex-row">' +
+              '<div class="md:hidden sapphire-topbar p-4 flex justify-between items-center sticky top-0 z-20">' +
+                '<div class="flex items-center gap-2 text-indigo font-bold text-xl">' + icon('activity', 22) + ' Aetherion' +
+                  '<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ' + (state.cloudStatus === 'Cloud Synced' ? 'badge-emerald' : 'badge-orange') + '">' + esc(state.cloudStatus) + '</span>' +
+                '</div>' +
+                '<button type="button" data-action="toggle-sidebar" class="btn-secondary p-2 rounded-lg relative flex items-center gap-1.5">' +
+                  icon('menu', 22) +
+                  (isAdmin && totalAdminAlertsCount > 0 ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full badge-orange">' + totalAdminAlertsCount + '</span>' : '') +
+                '</button>' +
+              '</div>' +
+              '<div class="sidebar-panel fixed md:static inset-y-0 left-0 w-64 sapphire-sidebar p-4 flex flex-col z-30" style="' + sidebarStyle + 'transition:transform 0.25s ease;">' +
+                '<div class="hidden md:flex flex-col mb-8 px-2">' +
+                  '<div class="flex items-center gap-2 text-indigo font-extrabold text-2xl">' + icon('activity', 24) + ' Aetherion</div>' +
+                  '<span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-0.5 rounded-full w-fit ' + (state.cloudStatus === 'Cloud Synced' ? 'badge-emerald' : 'badge-orange') + '">' + esc(state.cloudStatus) + '</span>' +
+                '</div>' +
+                '<div class="flex-1 space-y-1.5">' + navLinks + '</div>' +
+                '<button type="button" data-action="logout" style="background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.38);color:#fda4af;" class="mt-8 flex items-center gap-3 px-4 py-3 rounded-xl w-full font-semibold text-sm">' + icon('logout', 19) + ' Logout</button>' +
+              '</div>' +
+              '<div class="flex-1 overflow-y-auto relative min-h-screen">' + contentHtml + '</div>' +
+              (state.sidebarOpen ? '<div data-action="close-sidebar" class="md:hidden fixed inset-0 z-20" style="background:rgba(8,12,25,0.65);"></div>' : '') +
+            '</div>';
+
           bindEvents();
-          return;
+        } catch (renderErr) {
+          console.error('Render error:', renderErr);
+          root.innerHTML = '<div style="padding:24px;color:#fda4af;font-family:sans-serif;"><h3>Aetherion Error</h3><p>' + esc(renderErr.message) + '</p></div>';
         }
-
-        var isAdmin = currentUser.role === 'admin';
-        var openTicketsCount = state.supportTickets.filter(function (t) { return t.status === 'Open'; }).length;
-        var pendingDepositsCount = state.transactions.filter(function (t) { return t.type === 'Deposit' && t.status === 'Pending'; }).length;
-        var pendingWithdrawalsCount = state.transactions.filter(function (t) { return t.type === 'Withdrawal' && t.status === 'Pending'; }).length;
-        var totalAdminAlertsCount = openTicketsCount + pendingDepositsCount + pendingWithdrawalsCount;
-
-        function navBtn(id, label, ico, badge, badgeCls) {
-          var active = state.activeTab === id;
-          var bClass = badgeCls || 'badge-rose';
-          return '<button type="button" data-action="nav" data-tab="' + id + '" class="w-full flex items-center justify-between px-4 py-3 transition-colors ' + (active ? 'nav-active' : 'nav-idle') + '">' +
-            '<span class="flex items-center gap-3">' + icon(ico, 19) + '<span class="font-semibold text-sm">' + label + '</span></span>' +
-            (badge > 0 ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full ' + bClass + '">' + badge + '</span>' : '') +
-          '</button>';
-        }
-
-        var navLinks = isAdmin
-          ? navBtn('admin-dashboard', 'Overview', 'activity', 0) +
-            navBtn('admin-users', 'Investors', 'users', 0) +
-            navBtn('admin-deposits', 'Deposits', 'dollar', pendingDepositsCount, 'badge-orange') +
-            navBtn('admin-withdrawals', 'Withdrawals', 'history', pendingWithdrawalsCount, 'badge-orange') +
-            navBtn('admin-profit', 'Profit Dist.', 'activity', 0) +
-            navBtn('admin-support', 'Support', 'message', openTicketsCount, 'badge-rose') +
-            navBtn('admin-settings', 'Settings', 'settings', 0)
-          : navBtn('dashboard', 'Dashboard', 'activity', 0) +
-            navBtn('investor-deposit', 'Deposit', 'dollar', 0) +
-            navBtn('investor-withdraw', 'Withdraw', 'dollar', 0) +
-            navBtn('investor-team', 'My Team', 'network', 0) +
-            navBtn('history', 'History', 'history', 0) +
-            navBtn('investor-about', 'About & Policy', 'info', 0) +
-            navBtn('investor-support', 'Support', 'message', 0) +
-            navBtn('investor-settings', 'Settings', 'settings', 0);
-
-        var contentHtml = '';
-        if (state.activeTab === 'admin-dashboard') contentHtml = renderAdminDashboard();
-        else if (state.activeTab === 'admin-users') contentHtml = renderAdminUsers();
-        else if (state.activeTab === 'admin-deposits') contentHtml = renderAdminTransactions('Deposit');
-        else if (state.activeTab === 'admin-withdrawals') contentHtml = renderAdminTransactions('Withdrawal');
-        else if (state.activeTab === 'admin-profit') contentHtml = renderAdminProfitDist();
-        else if (state.activeTab === 'admin-support') contentHtml = renderAdminSupport();
-        else if (state.activeTab === 'admin-settings') contentHtml = renderAdminSettings(currentUser);
-        else if (state.activeTab === 'dashboard') contentHtml = renderInvestorDashboard(currentUser);
-        else if (state.activeTab === 'investor-deposit') contentHtml = renderInvestorDeposit();
-        else if (state.activeTab === 'investor-withdraw') contentHtml = renderInvestorWithdraw(currentUser);
-        else if (state.activeTab === 'investor-team') contentHtml = renderInvestorTeam(currentUser);
-        else if (state.activeTab === 'history') contentHtml = renderUserHistory(currentUser);
-        else if (state.activeTab === 'investor-about') contentHtml = renderInvestorAbout();
-        else if (state.activeTab === 'investor-support') contentHtml = renderInvestorSupport(currentUser);
-        else if (state.activeTab === 'investor-settings') contentHtml = renderInvestorSettings(currentUser);
-
-        var sidebarStyle = state.sidebarOpen ? 'transform:translateX(0);' : 'transform:translateX(-100%);';
-
-        root.innerHTML =
-          '<div class="min-h-screen flex flex-col md:flex-row">' +
-            '<div class="md:hidden sapphire-topbar p-4 flex justify-between items-center sticky top-0 z-20">' +
-              '<div class="flex items-center gap-2 text-indigo font-bold text-xl">' + icon('activity', 22) + ' Aetherion' +
-                '<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ' + (state.cloudStatus === 'Cloud Synced' ? 'badge-emerald' : 'badge-orange') + '">' + esc(state.cloudStatus) + '</span>' +
-              '</div>' +
-              '<button type="button" data-action="toggle-sidebar" class="btn-secondary p-2 rounded-lg relative flex items-center gap-1.5">' +
-                icon('menu', 22) +
-                (isAdmin && totalAdminAlertsCount > 0 ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full badge-orange">' + totalAdminAlertsCount + '</span>' : '') +
-              '</button>' +
-            '</div>' +
-            '<div class="sidebar-panel fixed md:static inset-y-0 left-0 w-64 sapphire-sidebar p-4 flex flex-col z-30" style="' + sidebarStyle + 'transition:transform 0.25s ease;">' +
-              '<div class="hidden md:flex flex-col mb-8 px-2">' +
-                '<div class="flex items-center gap-2 text-indigo font-extrabold text-2xl">' + icon('activity', 24) + ' Aetherion</div>' +
-                '<span class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-0.5 rounded-full w-fit ' + (state.cloudStatus === 'Cloud Synced' ? 'badge-emerald' : 'badge-orange') + '">' + esc(state.cloudStatus) + '</span>' +
-              '</div>' +
-              '<div class="flex-1 space-y-1.5">' + navLinks + '</div>' +
-              '<button type="button" data-action="logout" style="background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.38);color:#fda4af;" class="mt-8 flex items-center gap-3 px-4 py-3 rounded-xl w-full font-semibold text-sm">' + icon('logout', 19) + ' Logout</button>' +
-            '</div>' +
-            '<div class="flex-1 overflow-y-auto relative min-h-screen">' + contentHtml + '</div>' +
-            (state.sidebarOpen ? '<div data-action="close-sidebar" class="md:hidden fixed inset-0 z-20" style="background:rgba(8,12,25,0.65);"></div>' : '') +
-          '</div>';
-
-        bindEvents();
       }
 
       // --- POOL DISTRIBUTION LOGIC (EXACT 45/55 DIRECT & 10/55 REFERRAL [5:3:2]) ---
@@ -2216,7 +2195,7 @@
               saveAll();
               render();
             } else {
-              state.authMsg = 'Invalid Phone Number or Password.';
+              state.authMsg = 'Invalid Phone Number or OTP Code.';
               render();
             }
             return;
