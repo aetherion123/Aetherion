@@ -408,13 +408,22 @@
   <!-- Core Application Logic -->
   <script>
     (function () {
-      // In-memory state storage (no browser localStorage dependency)
+      // In-memory state storage
       var memoryStorage = {};
       function safeGetItem(key) {
         return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
       }
       function safeSetItem(key, val) {
         memoryStorage[key] = val;
+      }
+
+      // --- DATE HELPERS ---
+      function getTodayInputDate() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
       }
 
       // --- PURE JS SHA-1 & GOOGLE AUTHENTICATOR (RFC 6238 TOTP) ---
@@ -579,6 +588,7 @@
         clock: '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
         info: '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>',
         alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+        bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>',
         menu: '<line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>'
       };
 
@@ -625,9 +635,18 @@
         WALLET: 'aetherion_admin_wallet_v2',
         QR: 'aetherion_admin_qr_v2',
         ABOUT_CONTENT: 'aetherion_about_content_v2',
+        COMPANY_NOTICE: 'aetherion_company_notice_v2',
         SESSION_PHONE: 'aetherion_session_phone_v2',
         TOTP_SECRET: 'aetherion_totp_secret_v2',
         TOTP_ENABLED: 'aetherion_totp_enabled_v2'
+      };
+
+      var DEFAULT_COMPANY_NOTICE = {
+        enabled: true,
+        badge: 'Official Company Notice',
+        title: 'Welcome to Aetherion Platform',
+        message: 'Daily trading distributions and referral bonuses are credited automatically. Please ensure your BEP20 wallet address is verified before requesting withdrawals.',
+        updatedAt: getTodayInputDate()
       };
 
       var DEFAULT_ABOUT_CONTENT = {
@@ -655,14 +674,6 @@
       };
 
       // --- DATE & CALCULATION HELPERS ---
-      function getTodayInputDate() {
-        var now = new Date();
-        var y = now.getFullYear();
-        var m = String(now.getMonth() + 1).padStart(2, '0');
-        var d = String(now.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
-      }
-
       function parseFlexibleDate(dateStr) {
         if (!dateStr) return null;
         var str = String(dateStr).trim();
@@ -845,6 +856,8 @@
         adminWalletAddress: loadSaved(STORAGE_KEYS.WALLET, '0x1234567890abcdef1234567890abcdef12345678'),
         adminQrImage: loadSaved(STORAGE_KEYS.QR, ''),
         aboutContent: loadSaved(STORAGE_KEYS.ABOUT_CONTENT, DEFAULT_ABOUT_CONTENT),
+        companyNotice: loadSaved(STORAGE_KEYS.COMPANY_NOTICE, DEFAULT_COMPANY_NOTICE),
+        settingsOpenSection: 'notice',
         totpSecret: loadSaved(STORAGE_KEYS.TOTP_SECRET, '') || generateBase32Secret(16),
         totpEnabled: Boolean(loadSaved(STORAGE_KEYS.TOTP_ENABLED, false)),
         currentUserPhone: loadSaved(STORAGE_KEYS.SESSION_PHONE, null),
@@ -1072,6 +1085,7 @@
         safeSetItem(STORAGE_KEYS.WALLET, JSON.stringify(state.adminWalletAddress));
         safeSetItem(STORAGE_KEYS.QR, JSON.stringify(state.adminQrImage));
         safeSetItem(STORAGE_KEYS.ABOUT_CONTENT, JSON.stringify(state.aboutContent));
+        safeSetItem(STORAGE_KEYS.COMPANY_NOTICE, JSON.stringify(state.companyNotice));
         safeSetItem(STORAGE_KEYS.SESSION_PHONE, JSON.stringify(state.currentUserPhone));
         safeSetItem(STORAGE_KEYS.TOTP_SECRET, JSON.stringify(state.totpSecret));
         safeSetItem(STORAGE_KEYS.TOTP_ENABLED, JSON.stringify(state.totpEnabled));
@@ -1088,6 +1102,7 @@
           adminWalletAddress: state.adminWalletAddress,
           adminQrImage: state.adminQrImage,
           aboutContent: state.aboutContent,
+          companyNotice: state.companyNotice,
           totpSecret: state.totpSecret,
           totpEnabled: state.totpEnabled,
           updatedAt: Date.now()
@@ -1134,6 +1149,7 @@
                   if (data.adminWalletAddress) state.adminWalletAddress = data.adminWalletAddress;
                   if (data.adminQrImage !== undefined) state.adminQrImage = data.adminQrImage;
                   if (data.aboutContent) state.aboutContent = data.aboutContent;
+                  if (data.companyNotice) state.companyNotice = data.companyNotice;
                   if (data.totpSecret) state.totpSecret = data.totpSecret;
                   if (typeof data.totpEnabled === 'boolean') state.totpEnabled = data.totpEnabled;
 
@@ -1145,6 +1161,7 @@
                   safeSetItem(STORAGE_KEYS.WALLET, JSON.stringify(state.adminWalletAddress));
                   safeSetItem(STORAGE_KEYS.QR, JSON.stringify(state.adminQrImage));
                   safeSetItem(STORAGE_KEYS.ABOUT_CONTENT, JSON.stringify(state.aboutContent));
+                  safeSetItem(STORAGE_KEYS.COMPANY_NOTICE, JSON.stringify(state.companyNotice));
                   safeSetItem(STORAGE_KEYS.TOTP_SECRET, JSON.stringify(state.totpSecret));
                   safeSetItem(STORAGE_KEYS.TOTP_ENABLED, JSON.stringify(state.totpEnabled));
 
@@ -1642,95 +1659,130 @@
         '</div>';
       }
 
-      // --- ADMIN SETTINGS ---
+      // --- ADMIN SETTINGS (CLEAN 2-COLUMN SPLIT WORKSPACE) ---
       function renderAdminSettings(currentUser) {
         var ac = Object.assign({}, DEFAULT_ABOUT_CONTENT, state.aboutContent || {});
+        var cn = Object.assign({}, DEFAULT_COMPANY_NOTICE, state.companyNotice || {});
+        var activeSec = state.settingsOpenSection || 'notice';
         var otpAuthUri = 'otpauth://totp/Aetherion:' + encodeURIComponent(currentUser.phone) + '?secret=' + encodeURIComponent(state.totpSecret) + '&issuer=Aetherion';
         var qrImgUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(otpAuthUri);
-        return '<div class="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">' +
-          '<div class="sapphire-card-highlight p-6 rounded-2xl space-y-4">' +
-            '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<h3 class="text-lg font-bold flex items-center gap-2">' + icon('shield', 20, 'text-rose') + ' Google Authenticator (6-Digit OTP Login)</h3>' +
-              '<span class="px-3 py-1 rounded-full text-xs font-bold ' + (state.totpEnabled ? 'badge-emerald' : 'badge-orange') + '">' +
-                (state.totpEnabled ? 'ACTIVE (OTP Required for Admin)' : 'NOT ENABLED') +
-              '</span>' +
+
+        function secMenuBtn(id, label, sublabel, ico, badgeText, badgeCls) {
+          var isSel = activeSec === id;
+          return '<button type="button" data-action="set-settings-sec" data-sec="' + id + '" class="w-full text-left p-3.5 rounded-xl flex items-center justify-between gap-2 transition-all ' + (isSel ? 'nav-active' : 'inner-box hover:border-indigo-400') + '">' +
+            '<div class="flex items-center gap-3 min-w-0">' +
+              '<div class="' + (isSel ? 'bg-white/20 text-white' : 'icon-box-indigo') + ' p-2 rounded-lg shrink-0">' + icon(ico, 17) + '</div>' +
+              '<div class="min-w-0">' +
+                '<div class="font-bold text-xs sm:text-sm truncate">' + label + '</div>' +
+                '<div class="text-[11px] truncate ' + (isSel ? 'text-white/80' : 'text-muted') + '">' + sublabel + '</div>' +
+              '</div>' +
             '</div>' +
-            '<p class="text-xs sm:text-sm text-muted">Link your phone\'s <strong>Google Authenticator</strong> app using the QR code or Manual Setup Key below. Once enabled, Admin login will require ONLY the 6-digit OTP from your phone (no static password needed).</p>' +
-            (state.totpEnabled
-              ? '<div class="inner-box p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-                  '<div><p class="text-sm font-bold text-emerald">Google Authenticator is Active!</p><p class="text-xs text-muted mt-0.5">Use your 6-digit authenticator code on the login screen.</p></div>' +
-                  '<button type="button" data-action="disable-totp" class="badge-red px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Disable OTP Login</button>' +
-                '</div>'
-              : '<div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center inner-box p-4 rounded-xl">' +
-                  '<div class="text-center"><img src="' + qrImgUrl + '" alt="Authenticator QR" class="w-36 h-36 mx-auto rounded-lg bg-white p-2 border" /><p class="text-[11px] text-muted mt-1">Scan with Google Authenticator</p></div>' +
-                  '<div class="md:col-span-2 space-y-3">' +
-                    '<div><label class="text-xs text-muted font-bold uppercase block mb-1">Manual Setup Key (Secret Key)</label>' +
-                      '<div class="flex items-center gap-2"><code class="sapphire-input px-3 py-2 rounded-lg font-mono font-bold text-indigo text-sm flex-1 break-all">' + esc(state.totpSecret) + '</code>' +
-                      '<button type="button" data-action="copy-text" data-text="' + esc(state.totpSecret) + '" class="btn-secondary p-2 rounded-lg" title="Copy Key">' + icon('copy', 16) + '</button>' +
-                      '<button type="button" data-action="regen-totp" class="btn-secondary p-2 rounded-lg" title="New Secret Key">' + icon('rotate', 16) + '</button></div>' +
+            (badgeText ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' + (isSel ? 'bg-white/20 text-white' : badgeCls) + '">' + badgeText + '</span>' : '') +
+          '</button>';
+        }
+
+        var detailHtml = '';
+        if (activeSec === 'notice') {
+          detailHtml = '<div class="sapphire-card p-5 sm:p-6 rounded-2xl space-y-5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">' +
+              '<div><h3 class="text-lg font-bold flex items-center gap-2">' + icon('bell', 20, 'text-amber') + ' Investor Dashboard Notification</h3><p class="text-xs text-muted mt-0.5">Displayed at the bottom of every investor\'s dashboard.</p></div>' +
+              '<span class="px-3 py-1 rounded-full text-xs font-bold ' + (cn.enabled ? 'badge-emerald' : 'badge-red') + '">' + (cn.enabled ? 'VISIBLE ON DASHBOARD' : 'HIDDEN') + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+              '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Visibility Status</label><select id="cn-enabled" class="w-full sapphire-input p-3 rounded-xl text-sm font-semibold"><option value="1"' + (cn.enabled ? ' selected' : '') + '>Show on Investor Dashboard</option><option value="0"' + (!cn.enabled ? ' selected' : '') + '>Hide Notification</option></select></div>' +
+              '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Badge Tag</label><input type="text" id="cn-badge" value="' + esc(cn.badge) + '" placeholder="Official Company Notice" class="w-full sapphire-input p-3 rounded-xl text-sm" /></div>' +
+            '</div>' +
+            '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Notification Headline</label><input type="text" id="cn-title" value="' + esc(cn.title) + '" placeholder="Announcement title..." class="w-full sapphire-input p-3 rounded-xl text-sm font-semibold" /></div>' +
+            '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Notification Message</label><textarea id="cn-message" rows="4" placeholder="Write your message to all investors..." class="w-full sapphire-input p-3 rounded-xl text-sm">' + esc(cn.message) + '</textarea></div>' +
+            '<button type="button" data-action="save-company-notice" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 16) + ' Save &amp; Publish Notification</button>' +
+          '</div>';
+        } else if (activeSec === 'wallet') {
+          detailHtml = '<div class="sapphire-card p-5 sm:p-6 rounded-2xl space-y-5">' +
+            '<div class="border-b pb-3"><h3 class="text-lg font-bold flex items-center gap-2">' + icon('dollar', 20, 'text-emerald') + ' BEP20 Deposit Wallet &amp; QR Code</h3><p class="text-xs text-muted mt-0.5">Official receiving address used for automatic blockchain deposit verification.</p></div>' +
+            '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">BEP20 USDT Wallet Address (BSC)</label><input type="text" id="set-wallet-addr" value="' + esc(state.adminWalletAddress) + '" class="w-full sapphire-input p-3 rounded-xl font-mono text-sm" /></div>' +
+            '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Payment QR Code Image (Optional)</label><input type="file" id="set-qr-file" accept="image/*" class="w-full sapphire-input p-2.5 rounded-xl text-sm" />' +
+              (state.adminQrImage ? '<div class="mt-3 flex items-center gap-4 inner-box p-3 rounded-xl w-fit"><img src="' + state.adminQrImage + '" alt="QR" class="w-20 h-20 object-contain rounded" /><button type="button" data-action="remove-admin-qr" class="badge-red px-3 py-1.5 rounded-lg text-xs font-bold">Remove QR</button></div>' : '') +
+            '</div>' +
+            '<button type="button" data-action="save-deposit-settings" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 16) + ' Save Wallet Settings</button>' +
+          '</div>';
+        } else if (activeSec === 'security') {
+          detailHtml = '<div class="space-y-5">' +
+            '<div class="sapphire-card p-5 sm:p-6 rounded-2xl space-y-4">' +
+              '<div class="border-b pb-3"><h3 class="text-lg font-bold flex items-center gap-2">' + icon('lock', 20, 'text-indigo') + ' Admin Login Credentials</h3><p class="text-xs text-muted mt-0.5">Update your administrator User ID and Password.</p></div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+                '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Admin ID</label><input type="text" id="set-admin-id" value="' + esc(currentUser.phone) + '" class="w-full sapphire-input p-3 rounded-xl font-mono text-sm" /></div>' +
+                '<div><label class="text-xs text-muted block mb-1.5 font-semibold uppercase">Admin Password</label><input type="text" id="set-admin-pass" value="' + esc(currentUser.password) + '" class="w-full sapphire-input p-3 rounded-xl font-mono text-sm" /></div>' +
+              '</div>' +
+              '<button type="button" data-action="save-admin-creds" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 16) + ' Update Admin Credentials</button>' +
+            '</div>' +
+            '<div class="sapphire-card p-5 sm:p-6 rounded-2xl space-y-4">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">' +
+                '<div><h3 class="text-lg font-bold flex items-center gap-2">' + icon('shield', 20, 'text-rose') + ' Google Authenticator (2FA OTP)</h3><p class="text-xs text-muted mt-0.5">Use 6-digit phone OTP instead of static password for Admin login.</p></div>' +
+                '<span class="px-3 py-1 rounded-full text-xs font-bold ' + (state.totpEnabled ? 'badge-emerald' : 'badge-orange') + '">' + (state.totpEnabled ? 'ACTIVE' : 'OFF') + '</span>' +
+              '</div>' +
+              (state.totpEnabled
+                ? '<div class="inner-box p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><p class="text-sm font-bold text-emerald">Google Authenticator is Active</p><p class="text-xs text-muted mt-0.5">Enter your 6-digit app code as the password on login.</p></div><button type="button" data-action="disable-totp" class="badge-red px-4 py-2 rounded-xl text-xs font-bold">Disable 2FA</button></div>'
+                : '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center inner-box p-4 rounded-xl">' +
+                    '<div class="text-center"><img src="' + qrImgUrl + '" alt="OTP QR" class="w-32 h-32 mx-auto rounded-lg bg-white p-1.5 border" /><p class="text-[10px] text-muted mt-1">Scan in Authenticator App</p></div>' +
+                    '<div class="sm:col-span-2 space-y-3">' +
+                      '<div><label class="text-[11px] text-muted font-bold uppercase block mb-1">Setup Key</label><div class="flex items-center gap-2"><code class="sapphire-input px-3 py-2 rounded-lg font-mono font-bold text-indigo text-xs flex-1 break-all">' + esc(state.totpSecret) + '</code><button type="button" data-action="copy-text" data-text="' + esc(state.totpSecret) + '" class="btn-secondary p-2 rounded-lg">' + icon('copy', 15) + '</button><button type="button" data-action="regen-totp" class="btn-secondary p-2 rounded-lg">' + icon('rotate', 15) + '</button></div></div>' +
+                      '<div><label class="text-[11px] text-muted font-bold uppercase block mb-1">Verify 6-Digit Code</label><div class="flex gap-2"><input type="text" id="totp-verify-code" maxlength="6" placeholder="000000" class="sapphire-input p-2.5 rounded-lg font-mono text-sm font-bold tracking-widest w-36" /><button type="button" data-action="enable-totp" class="emerald-gradient-btn px-4 py-2.5 rounded-xl text-xs">Activate 2FA</button></div></div>' +
                     '</div>' +
-                    '<div><label class="text-xs text-muted font-bold uppercase block mb-1">Enter 6-Digit Code from App to Activate</label>' +
-                      '<div class="flex flex-col sm:flex-row gap-2">' +
-                        '<input type="text" id="totp-verify-code" maxlength="6" placeholder="000000" class="sapphire-input p-2.5 rounded-lg font-mono text-base font-bold tracking-widest sm:w-44" />' +
-                        '<button type="button" data-action="enable-totp" class="emerald-gradient-btn px-5 py-2.5 rounded-xl text-xs">Verify &amp; Enable Authenticator</button>' +
-                      '</div>' +
-                    '</div>' +
-                  '</div>' +
-                '</div>') +
-          '</div>' +
-
-          '<div class="sapphire-card p-6 rounded-2xl space-y-4">' +
-            '<h3 class="text-lg font-bold flex items-center gap-2">' + icon('shield', 20, 'text-indigo') + ' Admin Login Credentials</h3>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Admin ID</label><input type="text" id="set-admin-id" value="' + esc(currentUser.phone) + '" class="w-full sapphire-input p-3 rounded-lg font-mono" /></div>' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Admin Password</label><input type="text" id="set-admin-pass" value="' + esc(currentUser.password) + '" class="w-full sapphire-input p-3 rounded-lg font-mono" /></div>' +
+                  '</div>') +
             '</div>' +
-            '<button type="button" data-action="save-admin-creds" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 18) + ' Update Admin ID &amp; Password</button>' +
-          '</div>' +
-
-          '<div class="sapphire-card p-6 rounded-2xl space-y-4">' +
-            '<h3 class="text-lg font-bold flex items-center gap-2">' + icon('dollar', 20, 'text-emerald') + ' Deposit Wallet Address &amp; Payment QR</h3>' +
-            '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">BEP20 USDT Wallet Address</label><input type="text" id="set-wallet-addr" value="' + esc(state.adminWalletAddress) + '" class="w-full sapphire-input p-3 rounded-lg font-mono text-sm" /></div>' +
-            '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Deposit QR Code Image (Optional)</label><input type="file" id="set-qr-file" accept="image/*" class="w-full sapphire-input p-2.5 rounded-lg text-sm" />' +
-              (state.adminQrImage ? '<div class="mt-3 flex items-center gap-4"><img src="' + state.adminQrImage + '" alt="QR" class="w-24 h-24 object-contain inner-box p-2 rounded-lg" /><button type="button" data-action="remove-admin-qr" class="text-xs text-red underline">Remove QR Image</button></div>' : '') +
+          '</div>';
+        } else if (activeSec === 'about') {
+          detailHtml = '<div class="sapphire-card p-5 sm:p-6 rounded-2xl space-y-4">' +
+            '<div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3"><div><h3 class="text-lg font-bold flex items-center gap-2">' + icon('info', 20, 'text-indigo') + ' About &amp; Policy Page Editor</h3><p class="text-xs text-muted mt-0.5">Customize the information shown on the investor About &amp; Policy tab.</p></div><button type="button" data-action="reset-about-default" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">Reset Default</button></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Top Badge</label><input type="text" id="ab-badge" value="' + esc(ac.badgeText) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /></div>' +
+              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Main Heading</label><input type="text" id="ab-title" value="' + esc(ac.heroTitle) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /></div>' +
             '</div>' +
-            '<button type="button" data-action="save-deposit-settings" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 18) + ' Save Deposit Settings</button>' +
-          '</div>' +
-
-          '<div class="sapphire-card p-6 rounded-2xl space-y-4">' +
-            '<div class="flex justify-between items-center"><h3 class="text-lg font-bold flex items-center gap-2">' + icon('info', 20, 'text-indigo') + ' Edit Investor &quot;About &amp; Policy&quot; Page Content</h3><button type="button" data-action="reset-about-default" class="text-xs text-muted underline">Reset to Default</button></div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Top Badge Label</label><input type="text" id="ab-badge" value="' + esc(ac.badgeText) + '" class="w-full sapphire-input p-3 rounded-lg text-sm" /></div>' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Main Page Heading</label><input type="text" id="ab-title" value="' + esc(ac.heroTitle) + '" class="w-full sapphire-input p-3 rounded-lg text-sm" /></div>' +
+            '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Company Description</label><textarea id="ab-desc" rows="2" class="w-full sapphire-input p-2.5 rounded-lg text-sm">' + esc(ac.heroDescription) + '</textarea></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div class="inner-box p-3 rounded-xl space-y-2"><label class="text-xs text-indigo block font-semibold uppercase">Section 1 Title</label><input type="text" id="ab-pool-title" value="' + esc(ac.poolSectionTitle) + '" class="w-full sapphire-input p-2 rounded-lg text-xs" /><label class="text-[11px] text-muted block">Points (one per line)</label><textarea id="ab-pool-pts" rows="4" class="w-full sapphire-input p-2 rounded-lg text-xs">' + esc((ac.poolPoints || []).join('\n')) + '</textarea></div>' +
+              '<div class="inner-box p-3 rounded-xl space-y-2"><label class="text-xs text-amber block font-semibold uppercase">Section 2 Title</label><input type="text" id="ab-resp-title" value="' + esc(ac.respSectionTitle) + '" class="w-full sapphire-input p-2 rounded-lg text-xs" /><label class="text-[11px] text-muted block">Points (one per line)</label><textarea id="ab-resp-pts" rows="4" class="w-full sapphire-input p-2 rounded-lg text-xs">' + esc((ac.respPoints || []).join('\n')) + '</textarea></div>' +
             '</div>' +
-            '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Company Description</label><textarea id="ab-desc" rows="3" class="w-full sapphire-input p-3 rounded-lg text-sm">' + esc(ac.heroDescription) + '</textarea></div>' +
-            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
-              '<div class="inner-box p-4 rounded-xl space-y-3"><label class="text-xs text-indigo block font-semibold uppercase">Section 1 Title</label><input type="text" id="ab-pool-title" value="' + esc(ac.poolSectionTitle) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /><label class="text-xs text-muted block font-semibold uppercase">Bullet Points (One per line)</label><textarea id="ab-pool-pts" rows="5" class="w-full sapphire-input p-2.5 rounded-lg text-xs">' + esc((ac.poolPoints || []).join('\n')) + '</textarea></div>' +
-              '<div class="inner-box p-4 rounded-xl space-y-3"><label class="text-xs text-amber block font-semibold uppercase">Section 2 Title</label><input type="text" id="ab-resp-title" value="' + esc(ac.respSectionTitle) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /><label class="text-xs text-muted block font-semibold uppercase">Responsibility Points (One per line)</label><textarea id="ab-resp-pts" rows="5" class="w-full sapphire-input p-2.5 rounded-lg text-xs">' + esc((ac.respPoints || []).join('\n')) + '</textarea></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Risk Heading</label><input type="text" id="ab-risk-title" value="' + esc(ac.riskTitle) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /></div>' +
+              '<div class="sm:col-span-2"><label class="text-xs text-muted block mb-1 font-semibold uppercase">Risk Disclosure</label><textarea id="ab-risk-desc" rows="2" class="w-full sapphire-input p-2.5 rounded-lg text-sm">' + esc(ac.riskDescription) + '</textarea></div>' +
             '</div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Risk Notice Heading</label><input type="text" id="ab-risk-title" value="' + esc(ac.riskTitle) + '" class="w-full sapphire-input p-3 rounded-lg text-sm" /></div>' +
-              '<div class="sm:col-span-2"><label class="text-xs text-muted block mb-1 font-semibold uppercase">Risk Disclosure Text</label><textarea id="ab-risk-desc" rows="2" class="w-full sapphire-input p-3 rounded-lg text-sm">' + esc(ac.riskDescription) + '</textarea></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Support Banner Heading</label><input type="text" id="ab-cta-title" value="' + esc(ac.ctaTitle) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /></div>' +
+              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Support Banner Subtitle</label><input type="text" id="ab-cta-sub" value="' + esc(ac.ctaSubtitle) + '" class="w-full sapphire-input p-2.5 rounded-lg text-sm" /></div>' +
             '</div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Support Banner Heading</label><input type="text" id="ab-cta-title" value="' + esc(ac.ctaTitle) + '" class="w-full sapphire-input p-3 rounded-lg text-sm" /></div>' +
-              '<div><label class="text-xs text-muted block mb-1 font-semibold uppercase">Support Banner Subtitle</label><input type="text" id="ab-cta-sub" value="' + esc(ac.ctaSubtitle) + '" class="w-full sapphire-input p-3 rounded-lg text-sm" /></div>' +
-            '</div>' +
-            '<button type="button" data-action="save-about-content" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 18) + ' Save About &amp; Policy Content</button>' +
-          '</div>' +
-
-          '<div class="sapphire-card p-6 rounded-2xl space-y-4">' +
-            '<h3 class="text-lg font-bold flex items-center gap-2">' + icon('download', 20, 'text-emerald') + ' Backup &amp; Restore</h3>' +
-            '<div class="flex flex-wrap gap-3 pt-1">' +
-              '<button type="button" data-action="copy-backup-code" class="cyan-gradient-btn px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">' + icon('copy', 18) + ' Copy Code</button>' +
-              '<button type="button" data-action="download-txt-backup" class="emerald-gradient-btn px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">' + icon('download', 18) + ' Download TXT file</button>' +
-              '<label class="btn-secondary px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">' + icon('rotate', 18) + ' Upload TXT Restore<input type="file" id="import-backup-file" accept=".txt,.json,text/plain,application/json" class="hidden" /></label>' +
+            '<button type="button" data-action="save-about-content" class="cyan-gradient-btn px-6 py-3 rounded-xl text-sm flex items-center gap-2">' + icon('save', 16) + ' Save About &amp; Policy Content</button>' +
+          '</div>';
+        } else if (activeSec === 'backup') {
+          detailHtml = '<div class="sapphire-card p-5 sm:p-6 rounded-2xl space-y-5">' +
+            '<div class="border-b pb-3"><h3 class="text-lg font-bold flex items-center gap-2">' + icon('download', 20, 'text-emerald') + ' System Backup &amp; Restore</h3><p class="text-xs text-muted mt-0.5">Export or restore all users, transactions, profit batches, and settings.</p></div>' +
+            '<div class="flex flex-wrap gap-3">' +
+              '<button type="button" data-action="copy-backup-code" class="cyan-gradient-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">' + icon('copy', 16) + ' Copy Backup Code</button>' +
+              '<button type="button" data-action="download-txt-backup" class="emerald-gradient-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">' + icon('download', 16) + ' Download TXT Backup</button>' +
+              '<label class="btn-secondary px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">' + icon('rotate', 16) + ' Upload TXT File<input type="file" id="import-backup-file" accept=".txt,.json,text/plain,application/json" class="hidden" /></label>' +
             '</div>' +
             '<div class="inner-box p-4 rounded-xl space-y-2.5">' +
-              '<label class="text-xs text-muted font-bold uppercase block">Paste Code Restore</label>' +
-              '<textarea id="paste-backup-text" rows="3" placeholder="Paste your copied backup code here..." class="w-full sapphire-input p-2.5 rounded-lg font-mono text-xs"></textarea>' +
-              '<button type="button" data-action="restore-from-text" class="cyan-gradient-btn px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">' + icon('rotate', 14) + ' Restore Pasted Code</button>' +
+              '<label class="text-xs text-muted font-bold uppercase block">Restore From Pasted Code</label>' +
+              '<textarea id="paste-backup-text" rows="4" placeholder="Paste your copied JSON backup string here..." class="w-full sapphire-input p-3 rounded-xl font-mono text-xs"></textarea>' +
+              '<button type="button" data-action="restore-from-text" class="cyan-gradient-btn px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">' + icon('rotate', 14) + ' Restore System Data</button>' +
             '</div>' +
+          '</div>';
+        }
+
+        return '<div class="p-4 sm:p-6 max-w-6xl mx-auto space-y-5">' +
+          '<div class="sapphire-card-highlight p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+            '<div><h2 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2">' + icon('settings', 22, 'text-indigo') + ' Platform Settings</h2><p class="text-xs text-muted mt-0.5">Select a configuration category from the menu to manage platform settings.</p></div>' +
+            '<span class="text-xs px-3 py-1 rounded-full badge-indigo font-mono w-fit">Admin: ' + esc(currentUser.phone) + '</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">' +
+            '<div class="lg:col-span-4 sapphire-card p-3 rounded-2xl space-y-2">' +
+              secMenuBtn('notice', 'Company Notice', 'Investor dashboard banner', 'bell', cn.enabled ? 'ON' : 'OFF', cn.enabled ? 'badge-emerald' : 'badge-red') +
+              secMenuBtn('wallet', 'Deposit Wallet & QR', 'BEP20 receiving address', 'dollar', 'BSC', 'badge-indigo') +
+              secMenuBtn('security', 'Login & 2FA Security', 'Admin ID, password & OTP', 'shield', state.totpEnabled ? '2FA' : '', 'badge-emerald') +
+              secMenuBtn('about', 'About & Policy Page', 'Company rules & disclosure', 'info', '', '') +
+              secMenuBtn('backup', 'Backup & Restore', 'Export & import JSON/TXT', 'download', '', '') +
+            '</div>' +
+            '<div class="lg:col-span-8">' + detailHtml + '</div>' +
           '</div>' +
         '</div>';
       }
@@ -1839,8 +1891,19 @@
 
         var thisYear = yearsList[0];
         var pastYearsStats = yearsList.slice(1);
-
         var recentTxns = state.transactions.filter(function (t) { return t.userId === currentUser.phone; }).slice().reverse().slice(0, 5);
+        var cn = Object.assign({}, DEFAULT_COMPANY_NOTICE, state.companyNotice || {});
+
+        var companyNoticeHtml = (cn.enabled && (cn.title || cn.message))
+          ? '<div class="sapphire-card-highlight p-5 sm:p-6 rounded-3xl space-y-2.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full badge-orange text-xs font-bold uppercase">' + icon('bell', 14) + ' ' + esc(cn.badge || 'Official Company Notice') + '</span>' +
+                (cn.updatedAt ? '<span class="text-xs text-muted">Updated: ' + esc(formatDateInputForDisplay(cn.updatedAt)) + '</span>' : '') +
+              '</div>' +
+              (cn.title ? '<h4 class="text-base sm:text-lg font-extrabold text-main">' + esc(cn.title) + '</h4>' : '') +
+              (cn.message ? '<p class="text-xs sm:text-sm text-muted leading-relaxed whitespace-pre-line">' + esc(cn.message) + '</p>' : '') +
+            '</div>'
+          : '';
 
         return '<div class="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">' +
           '<div class="sapphire-card-highlight p-6 rounded-3xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">' +
@@ -1936,6 +1999,8 @@
                 '</div>'
               : '') +
           '</div>' +
+
+          companyNoticeHtml +
         '</div>';
       }
 
@@ -2011,7 +2076,7 @@
                 (state.depositScreenshot ? '<div class="mt-2 inline-block"><img src="' + state.depositScreenshot + '" alt="Preview" class="w-20 h-20 object-cover rounded border" /></div>' : '') +
               '</div>' +
               '<button type="button" data-action="submit-deposit" class="w-full ' + (isVerified ? 'emerald-gradient-btn' : 'btn-secondary') + ' p-4 rounded-xl text-lg mt-4">' +
-                (isVerified ? 'Submit Verified Deposit ($' + Number(vData.amount).toFixed(2) + ')' : 'Verify TxID Above to Submit Deposit') +
+                (isVerified ? 'Submit & Credit Instant Deposit ($' + Number(vData.amount).toFixed(2) + ')' : 'Verify TxID Above to Submit Deposit') +
               '</button>' +
             '</div>' +
           '</div>' +
@@ -2475,7 +2540,8 @@
           supportTickets: state.supportTickets,
           adminWalletAddress: state.adminWalletAddress,
           adminQrImage: state.adminQrImage,
-          aboutContent: state.aboutContent
+          aboutContent: state.aboutContent,
+          companyNotice: state.companyNotice
         };
         return JSON.stringify(payload);
       }
@@ -2572,6 +2638,7 @@
             if (parsed.adminWalletAddress) state.adminWalletAddress = parsed.adminWalletAddress;
             if (parsed.adminQrImage !== undefined) state.adminQrImage = parsed.adminQrImage;
             if (parsed.aboutContent) state.aboutContent = parsed.aboutContent;
+            if (parsed.companyNotice) state.companyNotice = parsed.companyNotice;
             var restoredAdmin = state.users.find(function (u) { return u.role === 'admin'; });
             if (restoredAdmin) state.currentUserPhone = restoredAdmin.phone;
             saveAll();
@@ -2907,7 +2974,30 @@
               saveAll(); showToast('Reply sent!'); render();
             }
 
-            // Admin Settings & 3-Option Backup System
+            // Admin Settings
+            else if (act === 'set-settings-sec') {
+              var clickedSec = el.getAttribute('data-sec');
+              if (clickedSec) {
+                state.settingsOpenSection = clickedSec;
+                render();
+              }
+            }
+            else if (act === 'save-company-notice') {
+              var cnEnabled = document.getElementById('cn-enabled').value === '1';
+              var cnBadge = (document.getElementById('cn-badge').value || '').trim();
+              var cnTitle = (document.getElementById('cn-title').value || '').trim();
+              var cnMsg = (document.getElementById('cn-message').value || '').trim();
+              state.companyNotice = {
+                enabled: cnEnabled,
+                badge: cnBadge || 'Official Company Notice',
+                title: cnTitle,
+                message: cnMsg,
+                updatedAt: getTodayInputDate()
+              };
+              saveAll();
+              showToast('Company notification updated!');
+              render();
+            }
             else if (act === 'regen-totp') {
               state.totpSecret = generateBase32Secret(16);
               saveAll(); showToast('New Setup Key generated!'); render();
@@ -3024,6 +3114,9 @@
               var dDate = vInfo.txDate || document.getElementById('dep-date').value || getTodayInputDate();
               if (!dAmt || dAmt < 100 || dAmt > 100000) { showToast('Verified USDT amount must be between $100 and $100,000.', true); return; }
 
+              // Credit balance immediately upon blockchain verification
+              cur.balance = (Number(cur.balance) || 0) + dAmt;
+
               var dNow = Date.now();
               state.transactions.push({
                 id: dNow,
@@ -3031,7 +3124,7 @@
                 userId: cur.phone,
                 type: 'Deposit',
                 amount: dAmt,
-                status: 'Pending',
+                status: 'Completed',
                 rawDate: dDate,
                 date: formatDateInputForDisplay(dDate),
                 hash: dHash,
@@ -3048,7 +3141,7 @@
               state.depVerifyData = null;
               state.activeTab = 'history';
               saveAll();
-              showToast('Verified BEP20 USDT Deposit ($' + dAmt.toFixed(2) + ') submitted!');
+              showToast('Verified Deposit ($' + dAmt.toFixed(2) + ') credited immediately!');
               render();
             }
             else if (act === 'submit-withdraw') {
