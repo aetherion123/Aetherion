@@ -368,6 +368,7 @@
   <div id="app"></div>
   <div id="toast-box"></div>
 
+  <!-- Firebase Module Initialization for Real-Time Cloud Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -404,24 +405,16 @@
     }
   </script>
 
+  <!-- Core Application Logic -->
   <script>
     (function () {
+      // In-memory state storage (no browser localStorage dependency)
       var memoryStorage = {};
       function safeGetItem(key) {
-        try {
-          if (window.localStorage) {
-            return window.localStorage.getItem(key);
-          }
-        } catch (e) {}
         return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
       }
       function safeSetItem(key, val) {
         memoryStorage[key] = val;
-        try {
-          if (window.localStorage) {
-            window.localStorage.setItem(key, val);
-          }
-        } catch (e) {}
       }
 
       // --- PURE JS SHA-1 & GOOGLE AUTHENTICATOR (RFC 6238 TOTP) ---
@@ -879,12 +872,187 @@
         teamSearchQuery: '',
         depositScreenshot: '',
         viewingQr: false,
-        cloudStatus: 'Connecting Cloud...'
+        cloudStatus: 'Connecting Cloud...',
+        depVerifyState: 'idle',
+        depVerifyMsg: '',
+        depVerifyData: null,
+        depHashDraft: '',
+        depAmountDraft: '',
+        depDateDraft: getTodayInputDate()
       };
 
       var isApplyingRemote = false;
       var cloudInitialized = false;
       var cloudDocRef = null;
+      var verifyDebounceTimer = null;
+
+      // --- AUTOMATIC USDT BEP20 (BNB SMART CHAIN) BLOCKCHAIN VERIFICATION ---
+      var BSC_USDT_CONTRACT = '0x55d398326f99059ff775485246999027b3197955';
+      var TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+      var BSC_RPC_ENDPOINTS = [
+        'https://bsc-dataseed.binance.org/',
+        'https://bsc-dataseed1.defibit.io/',
+        'https://bsc-dataseed1.ninicoin.io/'
+      ];
+
+      function callBscRpc(method, params) {
+        var idx = 0;
+        function tryNext() {
+          if (idx >= BSC_RPC_ENDPOINTS.length) {
+            return Promise.reject(new Error('Unable to connect to BNB Smart Chain RPC nodes.'));
+          }
+          var url = BSC_RPC_ENDPOINTS[idx++];
+          return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params })
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (data && data.error) throw new Error(data.error.message || 'RPC Error');
+              return data.result;
+            })
+            .catch(function () {
+              return tryNext();
+            });
+        }
+        return tryNext();
+      }
+
+      function hexToUsdtAmount(hexVal) {
+        if (!hexVal || hexVal === '0x') return 0;
+        try {
+          var raw = BigInt(hexVal);
+          var whole = raw / BigInt('1000000000000000000');
+          var frac = raw % BigInt('1000000000000000000');
+          var fracStr = frac.toString().padStart(18, '0').slice(0, 6);
+          return Number(whole.toString() + '.' + fracStr);
+        } catch (e) {
+          return parseInt(hexVal, 16) / 1e18;
+        }
+      }
+
+      function verifyBep20UsdtTx(rawHash) {
+        var cleanHash = String(rawHash || '').trim();
+        var lowerHash = cleanHash.toLowerCase();
+
+        if (!/^0x[a-fA-F0-9]{64}$/.test(cleanHash)) {
+          state.depVerifyState = 'error';
+          state.depVerifyMsg = 'Invalid Transaction ID format. Must be 0x followed by 64 hex characters.';
+          state.depVerifyData = null;
+          render();
+          return;
+        }
+
+        // Check if already submitted by ANY investor or duplicate
+        var existingTxn = state.transactions.find(function (t) {
+          return t.hash && String(t.hash).trim().toLowerCase() === lowerHash;
+        });
+        if (existingTxn) {
+          var ownerUser = state.users.find(function (u) { return u.phone === existingTxn.userId; });
+          var cur = getCurrentUser();
+          var isSameUser = cur && existingTxn.userId === cur.phone;
+          state.depVerifyState = 'duplicate';
+          state.depVerifyMsg = isSameUser
+            ? 'You have already submitted this Transaction ID (' + existingTxn.status + '). Duplicate deposits are not allowed.'
+            : 'Security Alert: This Transaction ID was already used by another investor' + (ownerUser ? ' (' + ownerUser.name + ')' : '') + '. You cannot use someone else\'s TxID.';
+          state.depVerifyData = null;
+          render();
+          return;
+        }
+
+        state.depVerifyState = 'loading';
+        state.depVerifyMsg = 'Scanning BNB Smart Chain (BEP20) for USDT transfer...';
+        state.depVerifyData = null;
+        render();
+
+        callBscRpc('eth_getTransactionReceipt', [cleanHash])
+          .then(function (receipt) {
+            if (!receipt) {
+              state.depVerifyState = 'error';
+              state.depVerifyMsg = 'Transaction not found on BNB Smart Chain yet. Please wait a few seconds and try again.';
+              state.depVerifyData = null;
+              render();
+              return null;
+            }
+            if (receipt.status !== '0x1') {
+              state.depVerifyState = 'error';
+              state.depVerifyMsg = 'This blockchain transaction failed (Status: Failed).';
+              state.depVerifyData = null;
+              render();
+              return null;
+            }
+
+            var adminWallet = String(state.adminWalletAddress || '').trim().toLowerCase();
+            var logs = Array.isArray(receipt.logs) ? receipt.logs : [];
+            var matchedTransfer = null;
+
+            for (var i = 0; i < logs.length; i++) {
+              var lg = logs[i];
+              if (!lg || !lg.address || !Array.isArray(lg.topics) || lg.topics.length < 3) continue;
+              if (lg.address.toLowerCase() === BSC_USDT_CONTRACT && lg.topics[0].toLowerCase() === TRANSFER_TOPIC) {
+                var fromAddr = '0x' + lg.topics[1].slice(-40).toLowerCase();
+                var toAddr = '0x' + lg.topics[2].slice(-40).toLowerCase();
+                var amt = hexToUsdtAmount(lg.data);
+                if (toAddr === adminWallet) {
+                  matchedTransfer = { from: fromAddr, to: toAddr, amount: amt, isAdminMatch: true };
+                  break;
+                } else if (!matchedTransfer) {
+                  matchedTransfer = { from: fromAddr, to: toAddr, amount: amt, isAdminMatch: false };
+                }
+              }
+            }
+
+            if (!matchedTransfer) {
+              state.depVerifyState = 'error';
+              state.depVerifyMsg = 'No BEP20 USDT token transfer found in this transaction.';
+              state.depVerifyData = null;
+              render();
+              return null;
+            }
+
+            if (!matchedTransfer.isAdminMatch) {
+              state.depVerifyState = 'error';
+              state.depVerifyMsg = 'Recipient mismatch! Funds were sent to ' + matchedTransfer.to + ' instead of the official Admin BEP20 wallet.';
+              state.depVerifyData = matchedTransfer;
+              render();
+              return null;
+            }
+
+            return callBscRpc('eth_getBlockByNumber', [receipt.blockNumber, false]).then(function (block) {
+              var txDateStr = getTodayInputDate();
+              if (block && block.timestamp) {
+                var tsMs = parseInt(block.timestamp, 16) * 1000;
+                if (!isNaN(tsMs)) {
+                  var dObj = new Date(tsMs);
+                  txDateStr = dObj.getFullYear() + '-' + String(dObj.getMonth() + 1).padStart(2, '0') + '-' + String(dObj.getDate()).padStart(2, '0');
+                }
+              }
+              matchedTransfer.txDate = txDateStr;
+              state.depVerifyData = matchedTransfer;
+              state.depAmountDraft = matchedTransfer.amount > 0 ? String(Number(matchedTransfer.amount.toFixed(4))) : '';
+              state.depDateDraft = txDateStr;
+
+              if (matchedTransfer.amount < 100 || matchedTransfer.amount > 100000) {
+                state.depVerifyState = 'error';
+                state.depVerifyMsg = 'Verified $' + matchedTransfer.amount.toFixed(2) + ' USDT, but deposit must be between $100 and $100,000.';
+              } else {
+                state.depVerifyState = 'verified';
+                state.depVerifyMsg = 'BEP20 USDT Transfer Verified on BNB Smart Chain!';
+              }
+              render();
+            });
+          })
+          .catch(function (err) {
+            state.depVerifyState = 'error';
+            state.depVerifyMsg = 'Network error verifying TxID: ' + (err && err.message ? err.message : 'Please retry');
+            state.depVerifyData = null;
+            render();
+          });
+      }
 
       if (state.currentUserPhone) {
         var foundInit = state.users.find(function (u) { return u.phone === state.currentUserPhone; });
@@ -1270,7 +1438,7 @@
             '<div class="flex justify-between items-center border-b pb-2"><span class="font-bold text-sm">' + esc(t.date) + '</span><span class="px-2.5 py-1 rounded-full text-xs ' + statusBadge + '">' + esc(t.status) + '</span></div>' +
             '<div class="flex justify-between text-sm"><span class="text-muted">User ID:</span><span class="font-mono">' + esc(t.userId) + '</span></div>' +
             '<div class="flex justify-between text-sm"><span class="text-muted">Amount:</span><span class="font-bold text-emerald font-mono">$' + Number(t.amount).toFixed(2) + '</span></div>' +
-            (type === 'Deposit' ? '<div class="text-sm"><span class="text-muted block mb-1">Tx Hash:</span><div class="inner-box p-2 rounded flex justify-between items-center"><span class="font-mono text-xs truncate max-w-[180px]">' + esc(t.hash) + '</span><button type="button" data-action="copy-text" data-text="' + esc(t.hash) + '" class="btn-secondary p-1 rounded">' + icon('copy', 14) + '</button></div></div>' : '') +
+            (type === 'Deposit' ? '<div class="text-sm"><span class="text-muted block mb-1">Tx Hash:</span><div class="inner-box p-2 rounded flex justify-between items-center"><span class="font-mono text-xs truncate max-w-[180px]">' + esc(t.hash) + '</span><button type="button" data-action="copy-text" data-text="' + esc(t.hash) + '" class="btn-secondary p-1 rounded">' + icon('copy', 14) + '</button></div>' + (t.fromAddress ? '<div class="mt-1 text-[11px] text-muted font-mono break-all">From: ' + esc(t.fromAddress) + '</div>' : '') + (t.toAddress ? '<div class="text-[11px] text-emerald font-mono break-all">To: ' + esc(t.toAddress) + '</div>' : '') + '</div>' : '') +
             (type === 'Withdrawal' ? '<div class="text-sm"><span class="text-muted block mb-1">Wallet Address:</span><div class="inner-box p-2 rounded flex justify-between items-center"><span class="font-mono text-xs truncate max-w-[180px]">' + esc(t.address) + '</span><button type="button" data-action="copy-text" data-text="' + esc(t.address) + '" class="btn-secondary p-1 rounded">' + icon('copy', 14) + '</button></div>' + (t.hash ? '<div class="mt-1 text-xs text-emerald break-all">Tx: ' + esc(t.hash) + '</div>' : '') + '</div>' : '') +
             '<div class="flex gap-2 pt-2 border-t">' +
               '<button type="button" data-action="toggle-edit-txn" data-id="' + t.id + '" class="badge-indigo flex-1 py-2 rounded-lg text-xs font-semibold">' + icon('edit', 14) + ' Edit</button>' +
@@ -1294,7 +1462,7 @@
             '<td class="p-4 font-mono text-sm">' + esc(t.userId) + '</td>' +
             '<td class="p-4 font-mono font-bold text-emerald">$' + Number(t.amount).toFixed(2) + '</td>' +
             (type === 'Deposit'
-              ? '<td class="p-4 max-w-[220px]"><div class="flex items-center gap-2"><span class="truncate font-mono text-sm">' + esc(t.hash) + '</span><button type="button" data-action="copy-text" data-text="' + esc(t.hash) + '" class="btn-secondary p-1 rounded">' + icon('copy', 14) + '</button></div></td>'
+              ? '<td class="p-4 max-w-[220px]"><div class="flex items-center gap-2"><span class="truncate font-mono text-sm">' + esc(t.hash) + '</span><button type="button" data-action="copy-text" data-text="' + esc(t.hash) + '" class="btn-secondary p-1 rounded">' + icon('copy', 14) + '</button></div>' + (t.fromAddress ? '<div class="text-[11px] text-muted font-mono truncate mt-0.5" title="From: ' + esc(t.fromAddress) + '">From: ' + esc(t.fromAddress) + '</div>' : '') + '</td>'
               : '<td class="p-4 max-w-[220px]"><div class="flex items-center gap-2 mb-1"><span class="truncate font-mono text-sm">' + esc(t.address) + '</span><button type="button" data-action="copy-text" data-text="' + esc(t.address) + '" class="btn-secondary p-1 rounded">' + icon('copy', 14) + '</button></div>' + (t.hash ? '<div class="text-xs text-emerald truncate">Tx: ' + esc(t.hash) + '</div>' : '') + '</td>') +
             '<td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs ' + statusBadge + '">' + esc(t.status) + '</span></td>' +
             '<td class="p-4 flex gap-2">' +
@@ -1773,24 +1941,78 @@
 
       // --- INVESTOR DEPOSIT ---
       function renderInvestorDeposit() {
+        var vData = state.depVerifyData;
+        var isVerified = state.depVerifyState === 'verified' && vData;
+        var isError = state.depVerifyState === 'error' || state.depVerifyState === 'duplicate';
+        var isLoading = state.depVerifyState === 'loading';
+
+        var verifyStatusBox = '';
+        if (isLoading) {
+          verifyStatusBox = '<div class="badge-indigo p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2">' +
+            icon('clock', 16) + ' <span>' + esc(state.depVerifyMsg) + '</span>' +
+          '</div>';
+        } else if (isError) {
+          verifyStatusBox = '<div class="badge-red p-3.5 rounded-xl text-xs font-semibold space-y-1.5">' +
+            '<div class="flex items-center gap-2">' + icon('alert', 16) + ' <span>' + esc(state.depVerifyMsg) + '</span></div>' +
+            (vData && vData.to ? '<div class="font-mono text-[11px] opacity-90 break-all">Detected To Address: ' + esc(vData.to) + '</div>' : '') +
+          '</div>';
+        } else if (isVerified) {
+          verifyStatusBox = '<div class="badge-emerald p-4 rounded-xl space-y-2.5">' +
+            '<div class="flex items-center gap-2 text-xs font-bold">' + icon('checkCircle', 16) + ' <span>' + esc(state.depVerifyMsg) + '</span></div>' +
+            '<div class="inner-box p-3 rounded-lg space-y-1.5 text-xs font-mono text-main">' +
+              '<div class="flex flex-col sm:flex-row sm:justify-between gap-1"><span class="text-muted">From Address:</span><span class="break-all text-indigo">' + esc(vData.from) + '</span></div>' +
+              '<div class="flex flex-col sm:flex-row sm:justify-between gap-1"><span class="text-muted">To Address:</span><span class="break-all text-emerald">' + esc(vData.to) + '</span></div>' +
+              '<div class="flex justify-between gap-1 pt-1 border-t"><span class="text-muted">Verified USDT Amount:</span><span class="font-extrabold text-emerald">$' + Number(vData.amount).toFixed(2) + ' USDT</span></div>' +
+            '</div>' +
+          '</div>';
+        }
+
         return '<div class="p-4 sm:p-6 max-w-2xl mx-auto space-y-6">' +
           '<h2 class="text-2xl font-bold mb-6">Make a Deposit</h2>' +
           '<div class="sapphire-card p-6 rounded-2xl space-y-6">' +
             '<div class="inner-box p-4 rounded-xl space-y-4">' +
-              '<p class="text-sm text-muted">Send BEP20 USDT to:</p>' +
+              '<p class="text-sm text-muted">Send BEP20 USDT (BNB Smart Chain) to:</p>' +
               '<div class="flex items-center justify-between sapphire-card p-3 rounded-xl"><code class="text-emerald font-bold text-sm sm:text-base break-all pr-2">' + esc(state.adminWalletAddress) + '</code><button type="button" data-action="copy-text" data-text="' + esc(state.adminWalletAddress) + '" class="btn-secondary p-2 rounded-lg">' + icon('copy', 18) + '</button></div>' +
               (state.adminQrImage ? '<div class="pt-2 border-t text-center"><p class="text-xs text-muted mb-2">Scan QR / Payment QR Code:</p><div data-action="open-qr-zoom" class="inline-block sapphire-card p-2 rounded-xl cursor-pointer"><img src="' + state.adminQrImage + '" alt="Deposit QR" class="w-36 h-36 object-contain mx-auto rounded" /><span class="text-xs text-indigo mt-1 block">Click to Enlarge</span></div></div>' : '') +
             '</div>' +
             '<div class="space-y-4">' +
-              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-                '<div><label class="text-sm text-muted block mb-2">Deposit Amount (USD)</label><div class="relative"><span class="absolute left-3.5 top-3 text-emerald font-bold font-mono">$</span><input type="number" id="dep-amount" min="100" step="any" placeholder="Min $100" class="w-full sapphire-input p-3 pl-9 rounded-xl font-mono" /></div></div>' +
-                '<div><label class="text-sm text-muted block mb-2">Deposit Date</label><input type="date" id="dep-date" value="' + getTodayInputDate() + '" class="w-full sapphire-input p-3 rounded-xl" /></div>' +
+              '<div>' +
+                '<label class="text-sm text-muted block mb-2">1. Enter Transaction Hash (TxID) for Auto BEP20 Verification</label>' +
+                '<div class="flex flex-col sm:flex-row gap-2">' +
+                  '<input type="text" id="dep-hash" value="' + esc(state.depHashDraft) + '" placeholder="Paste 0x... BEP20 Transaction Hash" class="flex-1 sapphire-input p-3 rounded-xl font-mono text-sm" />' +
+                  '<button type="button" data-action="manual-verify-txid" class="cyan-gradient-btn px-4 py-3 rounded-xl text-xs whitespace-nowrap flex items-center justify-center gap-1.5">' + icon('shield', 15) + ' Verify TxID</button>' +
+                '</div>' +
               '</div>' +
-              '<div><label class="text-sm text-muted block mb-2">Enter Transaction Hash (TxID) after sending</label><input type="text" id="dep-hash" placeholder="0x..." class="w-full sapphire-input p-3 rounded-xl font-mono text-sm" /></div>' +
+              verifyStatusBox +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+                '<div>' +
+                  '<label class="text-sm text-muted block mb-2">2. From Address (Auto-Loaded)</label>' +
+                  '<input type="text" id="dep-from-addr" readonly value="' + esc(vData ? vData.from : '') + '" placeholder="Auto-detected sender wallet" class="w-full sapphire-input p-3 rounded-xl font-mono text-xs text-indigo" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="text-sm text-muted block mb-2">3. To Address (Auto-Loaded)</label>' +
+                  '<input type="text" id="dep-to-addr" readonly value="' + esc(vData ? vData.to : '') + '" placeholder="Auto-detected recipient wallet" class="w-full sapphire-input p-3 rounded-xl font-mono text-xs text-emerald" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+                '<div>' +
+                  '<label class="text-sm text-muted block mb-2">4. Deposit Amount (USD / USDT)</label>' +
+                  '<div class="relative">' +
+                    '<span class="absolute left-3.5 top-3 text-emerald font-bold font-mono">$</span>' +
+                    '<input type="number" id="dep-amount" readonly value="' + esc(state.depAmountDraft) + '" min="100" step="any" placeholder="Auto-filled on TxID verify" class="w-full sapphire-input p-3 pl-9 rounded-xl font-mono font-bold text-emerald" />' +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="text-sm text-muted block mb-2">5. Blockchain Date</label>' +
+                  '<input type="date" id="dep-date" readonly value="' + esc(state.depDateDraft || getTodayInputDate()) + '" class="w-full sapphire-input p-3 rounded-xl text-muted" />' +
+                '</div>' +
+              '</div>' +
               '<div><label class="text-sm text-muted block mb-2">Upload Payment Screenshot (Optional)</label><input type="file" id="dep-screenshot-file" accept="image/*" class="w-full sapphire-input p-2.5 rounded-xl text-sm" />' +
                 (state.depositScreenshot ? '<div class="mt-2 inline-block"><img src="' + state.depositScreenshot + '" alt="Preview" class="w-20 h-20 object-cover rounded border" /></div>' : '') +
               '</div>' +
-              '<button type="button" data-action="submit-deposit" class="w-full emerald-gradient-btn p-4 rounded-xl text-lg mt-4">Submit Deposit</button>' +
+              '<button type="button" data-action="submit-deposit" class="w-full ' + (isVerified ? 'emerald-gradient-btn' : 'btn-secondary') + ' p-4 rounded-xl text-lg mt-4">' +
+                (isVerified ? 'Submit Verified Deposit ($' + Number(vData.amount).toFixed(2) + ')' : 'Verify TxID Above to Submit Deposit') +
+              '</button>' +
             '</div>' +
           '</div>' +
           (state.viewingQr ? '<div data-action="close-qr-zoom" class="fixed inset-0 flex items-center justify-center p-4 z-50" style="background:rgba(15,23,42,0.65);"><div class="sapphire-card p-4 rounded-2xl max-w-sm w-full text-center relative"><button type="button" data-action="close-qr-zoom" class="btn-secondary absolute top-3 right-3 p-2 rounded-full">' + icon('x', 20) + '</button><h3 class="text-lg font-bold mb-3">Deposit QR Code</h3><img src="' + state.adminQrImage + '" alt="QR Zoom" class="w-full rounded-lg mx-auto" /></div></div>' : '') +
@@ -2288,6 +2510,34 @@
         var teamSearch = document.getElementById('team-search');
         if (teamSearch) teamSearch.oninput = function (e) { state.teamSearchQuery = e.target.value; render(); };
 
+        var depHashEl = document.getElementById('dep-hash');
+        if (depHashEl) {
+          depHashEl.oninput = function (e) {
+            var val = e.target.value.trim();
+            state.depHashDraft = val;
+            clearTimeout(verifyDebounceTimer);
+            if (!val) {
+              state.depVerifyState = 'idle';
+              state.depVerifyMsg = '';
+              state.depVerifyData = null;
+              state.depAmountDraft = '';
+              render();
+              return;
+            }
+            if (/^0x[a-fA-F0-9]{64}$/.test(val)) {
+              verifyDebounceTimer = setTimeout(function () {
+                verifyBep20UsdtTx(val);
+              }, 300);
+            } else if (state.depVerifyState !== 'idle') {
+              state.depVerifyState = 'idle';
+              state.depVerifyMsg = '';
+              state.depVerifyData = null;
+              state.depAmountDraft = '';
+              render();
+            }
+          };
+        }
+
         var depFile = document.getElementById('dep-screenshot-file');
         if (depFile) {
           depFile.onchange = function (e) {
@@ -2737,17 +2987,69 @@
             // Investor Actions
             else if (act === 'open-qr-zoom') { state.viewingQr = true; render(); }
             else if (act === 'close-qr-zoom') { state.viewingQr = false; render(); }
+            else if (act === 'manual-verify-txid') {
+              var mHash = (document.getElementById('dep-hash').value || '').trim();
+              state.depHashDraft = mHash;
+              if (!mHash) { showToast('Please paste your Transaction Hash (TxID) first.', true); return; }
+              verifyBep20UsdtTx(mHash);
+            }
             else if (act === 'submit-deposit') {
-              var dAmt = Number(document.getElementById('dep-amount').value);
-              var dDate = document.getElementById('dep-date').value || getTodayInputDate();
               var dHash = (document.getElementById('dep-hash').value || '').trim();
-              if (!dAmt || dAmt < 100 || dAmt > 100000) { showToast('Amount must be between $100 and $100,000.', true); return; }
+              var lowerHash = dHash.toLowerCase();
               if (!dHash) { showToast('Please enter your Transaction Hash (TxID).', true); return; }
-              if (state.transactions.find(function (t) { return t.hash === dHash && t.type === 'Deposit'; })) { showToast('Duplicate Transaction Hash.', true); return; }
+
+              // Strict duplicate check across ALL users & statuses
+              var dupTxn = state.transactions.find(function (t) {
+                return t.hash && String(t.hash).trim().toLowerCase() === lowerHash;
+              });
+              if (dupTxn) {
+                showToast('This Transaction ID was already used! Duplicate or another investor\'s TxID is blocked.', true);
+                return;
+              }
+
+              // Require successful automatic BEP20 USDT verification
+              if (state.depVerifyState !== 'verified' || !state.depVerifyData) {
+                verifyBep20UsdtTx(dHash);
+                showToast('Verifying BEP20 USDT transaction on blockchain...', true);
+                return;
+              }
+
+              var vInfo = state.depVerifyData;
+              if (vInfo.to.toLowerCase() !== String(state.adminWalletAddress || '').trim().toLowerCase()) {
+                showToast('To Address does not match official Admin BEP20 wallet.', true);
+                return;
+              }
+
+              var dAmt = Number(vInfo.amount);
+              var dDate = vInfo.txDate || document.getElementById('dep-date').value || getTodayInputDate();
+              if (!dAmt || dAmt < 100 || dAmt > 100000) { showToast('Verified USDT amount must be between $100 and $100,000.', true); return; }
+
               var dNow = Date.now();
-              state.transactions.push({ id: dNow, createdAtMs: dNow, userId: cur.phone, type: 'Deposit', amount: dAmt, status: 'Pending', rawDate: dDate, date: formatDateInputForDisplay(dDate), hash: dHash, screenshot: state.depositScreenshot });
-              state.depositScreenshot = ''; state.activeTab = 'history';
-              saveAll(); showToast('Deposit submitted!'); render();
+              state.transactions.push({
+                id: dNow,
+                createdAtMs: dNow,
+                userId: cur.phone,
+                type: 'Deposit',
+                amount: dAmt,
+                status: 'Pending',
+                rawDate: dDate,
+                date: formatDateInputForDisplay(dDate),
+                hash: dHash,
+                fromAddress: vInfo.from,
+                toAddress: vInfo.to,
+                screenshot: state.depositScreenshot
+              });
+              state.depositScreenshot = '';
+              state.depHashDraft = '';
+              state.depAmountDraft = '';
+              state.depDateDraft = getTodayInputDate();
+              state.depVerifyState = 'idle';
+              state.depVerifyMsg = '';
+              state.depVerifyData = null;
+              state.activeTab = 'history';
+              saveAll();
+              showToast('Verified BEP20 USDT Deposit ($' + dAmt.toFixed(2) + ') submitted!');
+              render();
             }
             else if (act === 'submit-withdraw') {
               var wAmt = Number(document.getElementById('with-amount').value);
@@ -2834,6 +3136,19 @@
           };
         });
       }
+
+      // Live 1-second timer for 30-minute withdrawal cancel countdown
+      setInterval(function () {
+        var cur = getCurrentUser();
+        if (!cur || cur.role !== 'investor') return;
+        if (state.activeTab !== 'investor-withdraw' && state.activeTab !== 'history') return;
+        var hasActiveWindow = state.transactions.some(function (t) {
+          return t.userId === cur.phone && t.type === 'Withdrawal' && t.status === 'Pending' && getCancelRemainingMs(t) > 0;
+        });
+        if (hasActiveWindow) {
+          render();
+        }
+      }, 1000);
 
       render();
     })();
